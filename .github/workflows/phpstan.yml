@@ -34,7 +34,7 @@ jobs:
       - uses: actions/checkout@v7
 
       - name: Setup PHP
-        uses: shivammathur/setup-php@9a96576163ad88ed6f6f2cbf381c5229baf95677
+        uses: shivammathur/setup-php@5ce7e2e576dd15b63ab967b972e95cf477a3a6a0
         with:
           php-version: '8.4'
           extensions: none, curl, dom, fileinfo, intl, mbstring, openssl, pdo_sqlite, simplexml, sqlite, tokenizer, xml, xmlreader, xmlwriter, zip
@@ -77,7 +77,7 @@ jobs:
       - uses: actions/checkout@v7
 
       - name: Setup PHP
-        uses: shivammathur/setup-php@9a96576163ad88ed6f6f2cbf381c5229baf95677
+        uses: shivammathur/setup-php@5ce7e2e576dd15b63ab967b972e95cf477a3a6a0
         with:
           php-version: '8.4'
           extensions: none, curl, dom, fileinfo, intl, mbstring, openssl, pdo_sqlite, simplexml, sqlite, tokenizer, xml, xmlreader, xmlwriter, zip
@@ -114,7 +114,7 @@ jobs:
       - uses: actions/checkout@v7
 
       - name: Setup PHP
-        uses: shivammathur/setup-php@9a96576163ad88ed6f6f2cbf381c5229baf95677
+        uses: shivammathur/setup-php@5ce7e2e576dd15b63ab967b972e95cf477a3a6a0
         with:
           php-version: '8.2'
           extensions: none, curl, dom, fileinfo, intl, mbstring, openssl, pdo_sqlite, simplexml, sqlite, tokenizer, xml, xmlreader, xmlwriter, zip
