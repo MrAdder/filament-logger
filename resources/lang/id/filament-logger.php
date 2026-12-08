@@ -9,10 +9,10 @@ return [
     */
 
     'nav.group' => 'Pengaturan',
-    'nav.log.label' => 'Catatan Aktivitas',
+    'nav.log.label' => 'Log Aktivitas',
     'nav.log.icon' => 'heroicon-o-clipboard-document-list',
-    'resource.label.log' => 'Catatan aktivitas',
-    'resource.label.logs' => 'Catatan aktivitas',
+    'resource.label.log' => 'Log aktivitas',
+    'resource.label.logs' => 'Log aktivitas',
     'resource.label.user' => 'Pengguna',
     'resource.label.subject' => 'Subjek',
     'resource.label.subject_type' => 'Tipe Subjek',
