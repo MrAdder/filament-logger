@@ -180,7 +180,7 @@ jobs:
           PY
 
       - name: Commit updated changelog
-        uses: stefanzweifel/git-auto-commit-action@d0b01107b5db882071f96de5dd4b54961ea93f4c
+        uses: stefanzweifel/git-auto-commit-action@4dc6a2eaa28d93d9006234eba20f1ae71db6dced
         with:
           branch: ${{ inputs.target }}
           commit_message: "docs: update changelog for ${{ inputs.version }}"
