@@ -54,5 +54,5 @@ This backlog is focused on improvements that can land during the `1.x` series wi
 
 - [x] Cache the distinct log name / subject type scans behind the table filters.
 - [x] Ship an optional migration adding `created_at` indexes to the activity log table.
-- [ ] Benchmark the activity resource against a multi-million row activity table.
-- [ ] Consider a generated/indexed `risk` column so risk filtering avoids a JSON scan.
+- [x] Benchmark the activity resource against a multi-million row activity table.
+- [x] Consider a generated/indexed `risk` column so risk filtering avoids a JSON scan.

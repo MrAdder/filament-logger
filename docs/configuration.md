@@ -405,12 +405,70 @@ use MrAdder\FilamentLogger\Resources\ActivityResource\Support\ActivityResourceTa
 ActivityResourceTableOptions::flushCache();
 ```
 
-The package also ships an optional migration adding indexes on `created_at` and `(event, created_at)` to the activity log table. Spatie's own migration only indexes `log_name` and the subject/causer morphs, but the resource sorts by `created_at` on every page load. Publish and run it if your audit trail is large:
+The package also ships two optional migrations for large audit trails:
+
+- **Date indexes** on `created_at` and `(event, created_at)`. Spatie's own migration only indexes `log_name` and the subject/causer morphs, but the resource sorts by `created_at` on every page load.
+- **A risk index** on the risk level inside `properties`, for the risk filter and the high-risk widget. It adds no column, and existing rows are covered.
 
 ```bash
 php artisan vendor:publish --tag=filament-logger-migrations
 php artisan migrate
 ```
+
+Add both together. With only the date indexes, filtering by a risk level that few or no rows have can be slower than with no extra indexes.
+
+Before adding the risk index:
+
+- It needs MySQL 8.0.13 or later, PostgreSQL or SQLite. On MariaDB and older MySQL the migration does nothing.
+- Creating an index can block writes to the table while it builds, so run it at a quiet time.
+- On MySQL, a `risk` value longer than 255 characters can no longer be saved. The package's own levels are `low`, `medium` and `high`, so this only matters if you store something else there.
+
+### Benchmark
+
+Median query times with 2,000,000 activities spread over a year, 3% of them high risk. Measured with a warm cache on an Intel i9-14900K, with each database in Docker with 2 GB of buffer memory. Expect different numbers on your hardware; the comparison between columns is what matters.
+
+**MySQL 8.4**
+
+| Query | No extra indexes | Date indexes | Date and risk indexes |
+|---|---:|---:|---:|
+| Table: first page | 770 ms | 2.7 ms | 2.3 ms |
+| Table: total count | 99 ms | 75 ms | 83 ms |
+| Risk filter: first page | 732 ms | 2.9 ms | 2.6 ms |
+| Risk filter: count | 614 ms | 504 ms | 74 ms |
+| Risk filter: first page, no matches | 651 ms | 1.8 s | 1.1 ms |
+| Search: count | 5.1 s | 5.2 s | 5.2 s |
+| Search without properties: count | 2.2 s | 2.2 s | 2.2 s |
+| Widget: overview, 30 days | 3.9 s | 313 ms | 316 ms |
+| Widget: trend, 30 days | 277 ms | 32 ms | 32 ms |
+| Widget: high-risk actions, 30 days | 493 ms | 146 ms | 9.1 ms |
+| Filter options: subject types | 0.9 ms | 1.7 ms | 0.8 ms |
+| Export: first 500 rows | 1.1 s | 15 ms | 11 ms |
+| Export: 500 rows from the middle | 4.1 s | 4.5 s | 4.3 s |
+
+**PostgreSQL 17**
+
+| Query | No extra indexes | Date indexes | Date and risk indexes |
+|---|---:|---:|---:|
+| Table: first page | 95 ms | 3.5 ms | 4.6 ms |
+| Table: total count | 29 ms | 32 ms | 32 ms |
+| Risk filter: first page | 497 ms | 3.8 ms | 3.5 ms |
+| Risk filter: count | 491 ms | 521 ms | 26 ms |
+| Risk filter: first page, no matches | 494 ms | 1.5 s | 1.6 ms |
+| Search: count | 4.1 s | 4.0 s | 4.0 s |
+| Search without properties: count | 1.4 s | 1.4 s | 1.4 s |
+| Widget: overview, 30 days | 252 ms | 82 ms | 80 ms |
+| Widget: trend, 30 days | 122 ms | 16 ms | 16 ms |
+| Widget: high-risk actions, 30 days | 138 ms | 56 ms | 4.0 ms |
+| Filter options: subject types | 105 ms | 102 ms | 103 ms |
+| Export: first 500 rows | 156 ms | 12 ms | 13 ms |
+| Export: 500 rows from the middle | 634 ms | 142 ms | 142 ms |
+
+Two things stay slow whatever the indexes:
+
+- **Text search** reads every row. [Leaving out `properties`](#search) more than halves the time, and narrowing by date first helps further.
+- **Exports of very large selections** get slower the further they go, most noticeably on MySQL. Export a date range at a time instead of the whole table.
+
+To repeat the benchmark, clone the repository and run `php tests/Benchmark/activity-table.php`. It uses the test suite's database settings and **drops every table in that database first**.
 
 ## Export Authorization
 

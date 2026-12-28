@@ -54,6 +54,7 @@ class FilamentLoggerServiceProvider extends PackageServiceProvider
             ->hasMigrations([
                 '2026_05_26_000000_create_export_presets_table',
                 '2026_05_26_000001_add_filament_logger_indexes_to_activity_log_table',
+                '2026_12_28_000000_add_filament_logger_risk_index_to_activity_log_table',
             ])
             ->hasCommands([
                 PruneActivitiesCommand::class,
