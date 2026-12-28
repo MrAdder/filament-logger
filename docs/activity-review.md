@@ -4,11 +4,27 @@
 
 The activity list includes:
 
+- broad search and filters
 - saved review tabs
 - date preset shortcuts
+- investigation playbooks
 - structured diff views
 - CSV and JSON exports
 - dashboard widgets for trends and hotspots
+
+## Search and Filters
+
+The search filter looks for text in the description, subject type, user name and properties. See [Search](/configuration#search) for how matching works and how to keep it fast.
+
+You can also filter by:
+
+- log name
+- subject type
+- risk level
+- a single date, or a date preset
+- text in the old or new values of a change
+
+Filters, tabs and sorting combine, and exports use the same combination. To add your own filter, see [Extending](/extending#filters).
 
 ## Saved Filters and Date Presets
 
@@ -24,6 +40,10 @@ Saved filters are configured as tabs on the list page:
         'this_month' => 'This Month',
     ],
     'saved' => [
+        'all' => [
+            'label' => 'All Activity',
+            'icon' => 'heroicon-o-bars-3-bottom-left',
+        ],
         'high_risk' => [
             'label' => 'High Risk',
             'icon' => 'heroicon-o-shield-exclamation',
@@ -72,7 +92,13 @@ Saved filters are configured as tabs on the list page:
 
 ## Structured Diff Views
 
-The activity detail page presents old and new values side by side, keeps larger metadata readable, and makes privacy protections visible when sensitive values are redacted.
+The activity detail page presents old and new values side by side:
+
+- Fields that changed come first. Fields with the same value on both sides are folded away below them.
+- Expanding a long value or a JSON payload highlights the lines that differ and folds long runs of matching lines. Click a fold to see them.
+- Redacted values are shown as `[REDACTED]`. They always stay with the changed fields, because two different values look the same once redacted.
+
+See [Diff Formatting](/configuration#diff-formatting) for the settings.
 
 ![Structured diff view](/art/view-screenshot-1.png)
 
@@ -82,7 +108,11 @@ The activity detail page presents old and new values side by side, keeps larger 
 
 ## Exporting Audit Data
 
-The activity screen includes CSV and JSON export actions that use the current table filters and sorting.
+The activity screen includes CSV and JSON export actions that use the current tab, filters and sorting.
+
+The actions only appear for users with the `exportActivity` ability, which is separate from being able to view the log. See [Export Authorization](/configuration#export-authorization).
+
+For large logs, [queued exports](/configuration#queued-exports) build the file in the background and tell the user when it is ready. A queued export contains the same rows, newest first. [Export presets](/configuration#export-presets) save a set of columns and filters for reuse.
 
 ![Export menu options](/art/activity-review-export-menu.png)
 
@@ -196,11 +226,19 @@ You can add a custom playbook for your own workflow:
 
 ### Deep-Link Example
 
-Playbook links are resolved to Activity resource query parameters. Equivalent deep links can be built directly:
+You can link straight to a filtered view. Filament renamed the query parameters in version 4:
 
 ```text
+# Filament 4 and 5
+/admin/activity-logs?tab=high_risk&filters[created_at][preset]=last_30_days
+
+# Filament 3
 /admin/activity-logs?activeTab=high_risk&tableFilters[created_at][preset]=last_30_days
 ```
+
+::: warning Known issue on Filament 4 and 5
+The links built by playbooks and dashboard widgets still use the Filament 3 parameters, so on Filament 4 and 5 they open the activity list without the tab or date filter. Choose the tab and date preset by hand, or link with the parameters above, until this is fixed.
+:::
 
 The Activity page header includes a **Playbooks** action group, and dashboard drill-down links use these playbooks to open coherent filtered review views.
 

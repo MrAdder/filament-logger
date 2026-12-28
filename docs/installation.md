@@ -55,7 +55,22 @@ composer require mradder/filament-logger
 php artisan filament-logger:install
 ```
 
-This publishes the package config and the Spatie Activitylog migration stub.
+This publishes the package config, the package migrations, and the Spatie Activitylog migrations, and offers to run them. The package migrations are:
+
+- the `export_presets` table, used only if you turn on [database export presets](/configuration#export-presets)
+- [date and risk indexes](/configuration#performance) for the activity table
+
+If you are adding the package to an application that already has a large activity table, read [Performance](/configuration#performance) before running the index migrations. Creating an index can block writes while it builds.
+
+To publish one part at a time, use `php artisan vendor:publish --tag=...` with one of these tags:
+
+| Tag | Publishes |
+|---|---|
+| `filament-logger-config` | `config/filament-logger.php` |
+| `filament-logger-migrations` | The package migrations listed above |
+| `filament-logger-search-index` | The optional [PostgreSQL search index](/configuration#speeding-up-search) |
+| `filament-logger-translations` | Translation files |
+| `filament-logger-views` | Blade views |
 
 ## Run Migrations
 
@@ -78,6 +93,19 @@ public function panel(Panel $panel): Panel
         ]);
 }
 ```
+
+## Allow Access
+
+The activity log is closed until you say who may see it. Register a policy with `viewAny` and `view` for the activity model, as shown in [Security and Authorization](/security). Without one the resource is hidden and its pages return a 403.
+
+Exports need their own ability, `exportActivity`.
+
+## Upgrading
+
+Updates within `1.x` do not need upgrade steps, but two things do not update themselves:
+
+- **Published files.** If you published the views, translations or config, your application keeps using its own copies. Compare them with the package's after an update to pick up changes. New config keys fall back to their defaults.
+- **New migrations.** Optional migrations added in later versions are only copied when you publish `filament-logger-migrations` again. Files you already have are left alone.
 
 ## Activity Model Resolution
 

@@ -6,7 +6,7 @@ The activity log resource is intentionally strict by default.
 
 If no policy is registered for the activity model, or the policy does not implement `viewAny` and `view`, the resource is denied instead of falling back to Filament's permissive default behavior.
 
-After generating a policy, register it in your auth service provider:
+After generating a policy, register it in a service provider. Laravel cannot discover it by itself, because the model is not in your `App\Models` namespace:
 
 ```php
 <?php
@@ -14,16 +14,20 @@ After generating a policy, register it in your auth service provider:
 namespace App\Providers;
 
 use App\Policies\ActivityPolicy;
-use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\ServiceProvider;
 use Spatie\Activitylog\Models\Activity;
 
-class AuthServiceProvider extends ServiceProvider
+class AppServiceProvider extends ServiceProvider
 {
-    protected $policies = [
-        Activity::class => ActivityPolicy::class,
-    ];
+    public function boot(): void
+    {
+        Gate::policy(Activity::class, ActivityPolicy::class);
+    }
 }
 ```
+
+The policy itself is shown under [Sensitive Data Visibility](#sensitive-data-visibility).
 
 If you use a custom activity model in `config/activitylog.php`, map that model instead.
 
@@ -65,8 +69,15 @@ class ActivityPolicy
     {
         return $user->can('activity.view-sensitive');
     }
+
+    public function exportActivity(User $user): bool
+    {
+        return $user->can('activity.export');
+    }
 }
 ```
+
+`exportActivity` controls who can download the log. Without it the export actions are hidden. See [Export Authorization](/configuration#export-authorization).
 
 If you want to use a different ability name:
 
@@ -130,7 +141,7 @@ Example privacy-related overrides:
 ],
 ```
 
-You can add your own redactable keys at any time. The key matcher is recursive and normalization-aware, so it will catch common variants such as `client-secret`, `request_authorization`, or nested `profile.ip_address` values.
+Setting `sensitive_keys` replaces the default list, so keep the defaults you need when you add your own. The key matcher is recursive and normalization-aware, so it will catch common variants such as `client-secret`, `request_authorization`, or nested `profile.ip_address` values.
 
 ## Historical Records
 

@@ -2,7 +2,7 @@
 
 ## Release Flow
 
-The repository now uses a two-step release workflow system:
+The repository uses a two-step release workflow system:
 
 1. `Release Drafter` keeps a draft GitHub release up to date as changes land on `main`.
 2. `Publish Release` is run manually when you are ready to ship a version.
@@ -15,7 +15,7 @@ As pull requests merge into `main`, the draft release is refreshed automatically
 
 ## Publishing a Release
 
-Run the `Publish Release` workflow from the GitHub Actions tab.
+Wait until the checks on `main` have passed for the commit you want to release, then run the `Publish Release` workflow from the GitHub Actions tab.
 
 Inputs:
 

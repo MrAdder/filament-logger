@@ -1,6 +1,6 @@
 # Roadmap
 
-This page outlines the planned direction for Filament Logger after `v1.0.0`.
+This page shows what Filament Logger has delivered since `v1.0.0` and what is planned next.
 
 The goal for the `1.x` series is to keep improvements additive and stable while expanding the package's value for audit review, alerting, exports, and extensibility.
 
@@ -13,17 +13,20 @@ The goal for the `1.x` series is to keep improvements additive and stable while 
 - Strengthen extensibility without destabilizing the public API.
 - Keep documentation, testing, and release quality aligned with a stable `1.x` package.
 
-## Planned milestones
+## Planned
 
-| Milestone | Theme | Status |
-| --- | --- | --- |
-| `v1.1.0` | Foundation and confidence | Delivered |
-| `v1.4.0` | Exports and operations | Delivered |
-| `v1.5.0` | Alerts and integrations | Delivered |
-| `v1.6.0` | Extensibility | Delivered |
-| `v1.3.0` | Search and productivity | Partly delivered |
-| `v1.2.0` | Activity review UX | Partly delivered |
-| `v1.7.x` | Scale and polish | Partly delivered |
+Themes are in rough order of priority. They are not tied to version numbers or dates, and the [full backlog](https://github.com/MrAdder/filament-logger/blob/main/TODO.md) breaks them into tasks.
+
+| Theme | What it adds |
+| --- | --- |
+| Working review links | Playbooks and dashboard links that filter the list on Filament 4 and 5 |
+| Finding activity | Filters for event, user and date range, links to the record and user, and a history view on any resource |
+| Audit coverage | Relation changes such as role assignments, a record of who exported the log, and request context |
+| Trust and retention | Archiving before pruning, batched pruning, tamper evidence, and restoring old values |
+| Exports and alerts | Scheduled exports, XLSX, alert history, and Microsoft Teams |
+| Panel setup | A Filament plugin class with settings per panel |
+| Scale | Cached widgets, pagination without a total count, and faster property search on MySQL |
+| Translations and accessibility | Native review, the last untranslated text, and better dark mode contrast |
 
 ## Delivered
 
@@ -57,31 +60,24 @@ The goal for the `1.x` series is to keep improvements additive and stable while 
 - Programmatic alert rule registration.
 - End-to-end examples for multi-panel, tenancy, alerts, and custom events.
 
-## In progress
+### Activity review
 
-### Activity review UX
+- Search across description, subject, causer, and properties, including tags.
+- More built-in saved filter presets.
+- Diffs that show changed fields first and highlight the lines that differ in large values.
+- Interface text translated into 19 languages besides English. Native review is still welcome.
 
-- [x] Drill-down links from dashboard widgets into pre-filtered activity views.
-- [x] More built-in saved filter presets for common review workflows.
-- [x] Improved diff rendering for large JSON payloads and deeply nested changes.
+### Scale
 
-### Scale and polish
+- Optional date, risk and PostgreSQL search indexes.
+- Cached filter options, and faster search by user name and subject type.
+- Exports that stay fast on large tables.
+- A repeatable benchmark against 2,000,000 activities.
+- Clearer dry-run summaries for pruning.
 
-- [x] Queued exports for large activity datasets.
-- [x] End-to-end examples for multi-panel, tenancy, alerts, and custom event setups.
-- [x] Caching for the filter option scans, and an optional activity log index migration.
-- [ ] Translation review across the non-English locale files.
-- [x] Benchmarks against a multi-million row activity table.
+## Suggest something
 
-### Search and productivity
-
-- [x] Activity search across description, subject, causer, and properties, including tags.
-- [x] Clearer dry-run summaries and reporting for pruning.
-- [x] A generated or indexed `risk` column so risk filtering avoids a JSON scan.
-
-## Live backlog
-
-For the latest task-level backlog and implementation work, use the GitHub issue tracker:
+To propose a feature or say which of these matters to you, open an issue:
 
 - [View open issues](https://github.com/MrAdder/filament-logger/issues)
 

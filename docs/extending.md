@@ -14,6 +14,7 @@ Register hooks once, from the `boot()` method of a service provider:
 ```php
 namespace App\Providers;
 
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\ServiceProvider;
 use MrAdder\FilamentLogger\Support\ActivityAlertRules;
 use MrAdder\FilamentLogger\Support\ActivityDisplay;
@@ -70,7 +71,8 @@ ActivityDisplay::causerLabelUsing(function (?Model $causer, Model $activity): ?s
 ```
 
 This is also the supported way to support a user model that has no `name`
-column — the causer column reads `name` by default.
+column — the causer column reads `name` by default. Search looks in `name` too, and no
+hook changes that, so searching needs the column to exist.
 
 ### Table columns
 
@@ -98,6 +100,8 @@ ActivityDisplay::tableColumnsUsing(
 ### Detail page entries
 
 ```php
+use Filament\Infolists\Components\TextEntry;
+
 ActivityDisplay::infolistEntriesUsing(function (array $entries): array {
     $entries[] = TextEntry::make('properties.request_id')->label('Request ID');
 

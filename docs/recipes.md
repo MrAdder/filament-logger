@@ -57,6 +57,7 @@ current panel is available:
 ```php
 namespace App\Policies;
 
+use App\Models\User;
 use Filament\Facades\Filament;
 use Spatie\Activitylog\Models\Activity;
 
