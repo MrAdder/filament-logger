@@ -2,6 +2,30 @@
 
 All notable changes to `filament-logger` will be documented in this file.
 
+## v1.8.3 - 2026-12-28
+
+## Summary
+
+- Update activity log labels in Indonesian language by @abdalrizky in #95
+
+## Testing and CI
+
+- Fix Dependabot auto-merge by @MrAdder in #112
+
+## Maintenance
+
+- Pin setup-php to 2.41.0 by @MrAdder in #111
+- chore(deps): bump release-drafter/release-drafter from 7.10.0 to 8.0.0 by @[dependabot[bot]](https://github.com/apps/dependabot) in #100
+- chore(deps-dev): update laravel/pint requirement from 1.30.7 to 1.33.0 by @[dependabot[bot]](https://github.com/apps/dependabot) in #106
+- chore(deps): bump SonarSource/sonarqube-scan-action from 8 to 9 by @[dependabot[bot]](https://github.com/apps/dependabot) in #98
+- chore(deps): bump stefanzweifel/git-auto-commit-action from 7.2.1 to 7.3.1 by @[dependabot[bot]](https://github.com/apps/dependabot) in #97
+
+## Contributors
+
+@abdalrizky, @MrAdder and [@dependabot[bot]](https://github.com/apps/dependabot)
+
+**Full Changelog**: https://github.com/MrAdder/filament-logger/compare/v1.8.2...v1.8.3
+
 ## v1.8.2 - 2026-12-28
 
 ## Summary
