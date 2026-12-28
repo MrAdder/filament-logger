@@ -2,6 +2,20 @@
 
 All notable changes to `filament-logger` will be documented in this file.
 
+## v1.10.1 - 2026-12-28
+
+## Summary
+
+## Fixes
+
+- Keep large exports fast by @MrAdder in #116
+
+## Contributors
+
+@MrAdder
+
+**Full Changelog**: https://github.com/MrAdder/filament-logger/compare/v1.10.0...v1.10.1
+
 ## v1.10.0 - 2026-12-28
 
 ## Summary
