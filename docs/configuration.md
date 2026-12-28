@@ -124,8 +124,13 @@ The activity detail page renders old and new values using a structured diff view
 'diff' => [
     'collapse_after' => 120,
     'pretty_print_json' => true,
+    'max_rows' => 500,
 ],
 ```
+
+- Fields with the same value on both sides are collapsed below the ones that changed. Redacted fields, IP addresses and user agents always stay with the changed ones, because hiding or shortening two different values can make them look the same.
+- When a long value is expanded, the lines that differ are highlighted, long runs of matching lines are folded, and its preview starts from the first difference.
+- An activity with more than `max_rows` fields shows the changed ones first and says how many were left out. Exports always contain everything.
 
 ## Risk Tagging
 
