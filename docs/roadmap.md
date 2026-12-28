@@ -19,7 +19,6 @@ Themes are in rough order of priority. They are not tied to version numbers or d
 
 | Theme | What it adds |
 | --- | --- |
-| Working review links | Playbooks and dashboard links that filter the list on Filament 4 and 5 |
 | Finding activity | Filters for event, user and date range, links to the record and user, and a history view on any resource |
 | Audit coverage | Relation changes such as role assignments, a record of who exported the log, and request context |
 | Trust and retention | Archiving before pruning, batched pruning, tamper evidence, and restoring old values |

@@ -8,9 +8,7 @@ final class ActivityReviewLink
 {
     public static function toSavedPreset(string $preset): ?string
     {
-        return self::toUrl([
-            'activeTab' => $preset,
-        ]);
+        return self::toUrl(ActivityListQuery::parameters($preset));
     }
 
     public static function toPlaybook(string $playbook): ?string

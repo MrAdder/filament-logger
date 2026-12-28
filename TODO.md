@@ -4,11 +4,6 @@ This backlog is focused on improvements that can land during the `1.x` series wi
 
 Sections are in rough order of priority.
 
-## Fix first
-
-- [ ] Make playbook and dashboard drill-down links filter the list on Filament 4 and 5. They use `activeTab` and `tableFilters`, which Filament renamed to `tab` and `filters`, so they open the unfiltered list.
-- [ ] Add browser tests that follow those links on every supported Filament version.
-
 ## Finding activity
 
 - [ ] Add filters for the event and for the user who did it.
@@ -56,5 +51,6 @@ Sections are in rough order of priority.
 
 ## Quality
 
+- [ ] Add browser tests for the activity pages on every supported Filament version.
 - [ ] Run the test suite on MariaDB in CI.
 - [ ] Write the `v2.0.0` plan: which Filament and Activitylog versions to drop, and what that lets us remove.

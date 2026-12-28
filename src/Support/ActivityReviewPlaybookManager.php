@@ -70,19 +70,11 @@ class ActivityReviewPlaybookManager
 
         $preset = (string) data_get($playbook, 'preset', 'all');
         $datePreset = data_get($playbook, 'date_preset');
-        $parameters = [
-            'activeTab' => $preset,
-        ];
 
-        if (filled($datePreset)) {
-            $parameters['tableFilters'] = [
-                'created_at' => [
-                    'preset' => (string) $datePreset,
-                ],
-            ];
-        }
-
-        return $parameters;
+        return ActivityListQuery::parameters(
+            $preset,
+            filled($datePreset) ? ['created_at' => ['preset' => (string) $datePreset]] : [],
+        );
     }
 
     public static function label(string $key): string

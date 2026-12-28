@@ -8,6 +8,7 @@ use Filament\Panel;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\View\DynamicComponent;
 use Livewire\LivewireServiceProvider;
 use MrAdder\FilamentLogger\FilamentLogger;
 use MrAdder\FilamentLogger\FilamentLoggerServiceProvider;
@@ -15,6 +16,7 @@ use MrAdder\FilamentLogger\Support\ActivityAlertRules;
 use MrAdder\FilamentLogger\Support\ActivityDisplay;
 use MrAdder\FilamentLogger\Support\ActivitylogCompat;
 use Orchestra\Testbench\TestCase as Orchestra;
+use ReflectionProperty;
 use Spatie\Activitylog\ActivitylogServiceProvider as SpatieActivitylogServiceProvider;
 
 class TestCase extends Orchestra
@@ -28,6 +30,10 @@ class TestCase extends Orchestra
         ActivityDisplay::flush();
         ActivityAlertRules::flush();
         FilamentLogger::describeUsing(null);
+
+        // Laravel keeps the Blade compiler of the first application that renders
+        // a dynamic component, which does not know components registered later.
+        (new ReflectionProperty(DynamicComponent::class, 'compiler'))->setValue(null, null);
 
         Filament::setCurrentPanel(
             Panel::make()
