@@ -4,6 +4,12 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/release-drafter.yml'
+      - '.github/workflows/release-drafter.yml'
+      - '.github/workflows/publish-release.yml'
 
 permissions:
   contents: write
@@ -14,12 +20,30 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Release Drafter otherwise only runs after a merge, so a config it rejects
+  # would first show up as a failed release.
+  check_config:
+    name: Check release notes config
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: read
+
+    steps:
+      - name: Preview release notes
+        uses: release-drafter/release-drafter@219950ee989b0cc9e6515de35a006bb6686309b7 # v8.0.0
+        with:
+          dry-run: true
+
   update_release_draft:
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 10
 
     steps:
       - name: Update release draft
-        uses: release-drafter/release-drafter@219950ee989b0cc9e6515de35a006bb6686309b7
+        uses: release-drafter/release-drafter@219950ee989b0cc9e6515de35a006bb6686309b7 # v8.0.0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
