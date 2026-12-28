@@ -2,6 +2,7 @@
 
 use Illuminate\Database\Eloquent\Builder;
 use MrAdder\FilamentLogger\Support\ActivityExportCriteria;
+use MrAdder\FilamentLogger\Support\ActivityFilterPresetManager;
 use MrAdder\FilamentLogger\Tests\Fixtures\Models\TestUser;
 use Spatie\Activitylog\Models\Activity as ActivityModel;
 
@@ -125,3 +126,53 @@ it('is reachable through the resource filter', function () {
     expect($results)->toContain($email->id)
         ->and($results)->not->toContain($order->id);
 });
+
+it('ignores case', function (string $term, string $expected) {
+    $activities = seedSearchableActivities();
+
+    expect(searchActivities($term))->toBe([$activities[$expected]->id]);
+})->with([
+    'description' => ['EMAIL ADDRESS', 'email'],
+    'causer name' => ['scully', 'byUser'],
+]);
+
+it('ignores case in the subject type', function () {
+    $invoice = ActivityModel::create(['description' => 'Archived', 'subject_type' => 'App\\Models\\Invoice', 'subject_id' => 1]);
+    seedSearchableActivities();
+
+    expect(searchActivities('INVOICE'))->toBe([$invoice->id]);
+});
+
+it('ignores case in description presets', function () {
+    ['email' => $email] = seedSearchableActivities();
+
+    $query = ActivityFilterPresetManager::apply(ActivityModel::query(), ['description_contains' => ['UPDATED email', 'nothing']]);
+
+    expect($query->pluck('id')->all())->toBe([$email->id]);
+});
+
+it('takes the search term literally', function (string $term, array $match, array $other) {
+    $activity = ActivityModel::create(['description' => 'match', ...$match]);
+    ActivityModel::create(['description' => 'other', ...$other]);
+
+    expect(searchActivities($term))->toBe([$activity->id]);
+})->with([
+    'class name in the subject type' => ['App\\Models\\User', ['subject_type' => 'App\\Models\\User'], ['subject_type' => 'App\\Models\\Order']],
+    'class name in the description' => ['App\\Models\\User', ['description' => 'Updated App\\Models\\User'], []],
+    'class name in the properties' => ['App\\Models\\User', ['properties' => ['type' => 'App\\Models\\User']], []],
+    'percent sign' => ['100%', ['description' => 'Reached 100% of quota'], ['description' => 'Imported 1000 rows']],
+    'underscore' => ['user_id', ['description' => 'Changed user_id'], ['description' => 'Changed user id']],
+    'exclamation mark' => ['Failed!', ['description' => 'Failed! Retrying'], ['description' => 'Failed once']],
+]);
+
+it('finds class names in the old and new values', function (string $filter, string $section) {
+    $activity = ActivityModel::create([
+        'description' => 'match',
+        'properties' => [$section => ['owner_type' => 'App\\Models\\User']],
+    ]);
+    ActivityModel::create(['description' => 'other', 'properties' => [$section => ['owner_type' => 'App\\Models\\Team']]]);
+
+    $query = ActivityExportCriteria::fromArray([$filter => 'App\\Models\\User'])->apply(ActivityModel::query());
+
+    expect($query->pluck('id')->all())->toBe([$activity->id]);
+})->with(['old' => ['old', 'old'], 'new' => ['new', 'attributes']]);

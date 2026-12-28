@@ -14,14 +14,16 @@ use MrAdder\FilamentLogger\Exceptions\ActivityExportFailed;
 use MrAdder\FilamentLogger\Support\ActivityExportCriteria;
 use MrAdder\FilamentLogger\Support\ActivityExporter;
 use MrAdder\FilamentLogger\Support\ActivityExportNotifier;
+use MrAdder\FilamentLogger\Support\ActivityExportScope;
 use MrAdder\FilamentLogger\Support\ActivitylogCompat;
 
 /**
  * Builds an activity export on the queue and writes it to the configured disk,
  * then notifies the user who asked for it.
  *
- * The query is rebuilt from serialized criteria rather than carried through the
- * queue, because an Eloquent builder cannot be serialized.
+ * An Eloquent builder cannot be serialized, so the rows to export are described
+ * by a captured scope. Jobs created without one fall back to the plain filter
+ * criteria.
  */
 class GenerateActivityExport implements ShouldQueue
 {
@@ -33,9 +35,18 @@ class GenerateActivityExport implements ShouldQueue
     public int $tries = 1;
 
     /**
+     * Not a promoted property: the default lets jobs that were queued before
+     * this existed still unserialize and run.
+     *
+     * @var array{sql: string, bindings: array<int, mixed>}|null
+     */
+    public ?array $scope = null;
+
+    /**
      * @param  array<string, mixed>  $criteria
      * @param  array<int, string>|null  $columns
      * @param  array<string, mixed>  $metadata
+     * @param  array{sql: string, bindings: array<int, mixed>}|null  $scope  See ActivityExportScope::capture()
      */
     public function __construct(
         public string $format,
@@ -44,7 +55,10 @@ class GenerateActivityExport implements ShouldQueue
         public array $metadata = [],
         public mixed $userId = null,
         public ?string $userClass = null,
-    ) {}
+        ?array $scope = null,
+    ) {
+        $this->scope = $scope;
+    }
 
     public function handle(ActivityExporter $exporter, ActivityExportNotifier $notifier): void
     {
@@ -65,7 +79,7 @@ class GenerateActivityExport implements ShouldQueue
             $rows = $exporter->writeTo(
                 $handle,
                 $this->format,
-                ActivityExportCriteria::fromArray($this->criteria)->apply($this->baseQuery()),
+                $this->exportQuery(),
                 $this->columns,
                 $this->metadata,
             );
@@ -95,6 +109,16 @@ class GenerateActivityExport implements ShouldQueue
             userClass: $this->userClass,
             reason: $exception?->getMessage(),
         );
+    }
+
+    /**
+     * @return Builder<Model>
+     */
+    protected function exportQuery(): Builder
+    {
+        return $this->scope !== null
+            ? ActivityExportScope::apply($this->baseQuery(), $this->scope)
+            : ActivityExportCriteria::fromArray($this->criteria)->apply($this->baseQuery());
     }
 
     /**
