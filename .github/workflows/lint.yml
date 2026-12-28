@@ -35,7 +35,7 @@ jobs:
       - name: Setup PHP
         uses: shivammathur/setup-php@9a96576163ad88ed6f6f2cbf381c5229baf95677
         with:
-          php-version: '8.2'
+          php-version: '8.3'
           extensions: none, curl, dom, fileinfo, intl, mbstring, openssl, simplexml, tokenizer, xml, xmlreader, xmlwriter, zip
           tools: composer:v2
           coverage: none
@@ -49,9 +49,9 @@ jobs:
         uses: actions/cache@v6
         with:
           path: ${{ steps.composer-cache.outputs.dir }}
-          key: ${{ runner.os }}-php-8.2-lint-composer-${{ hashFiles('composer.json') }}
+          key: ${{ runner.os }}-php-8.3-lint-composer-${{ hashFiles('composer.json') }}
           restore-keys: |
-            ${{ runner.os }}-php-8.2-lint-composer-
+            ${{ runner.os }}-php-8.3-lint-composer-
             ${{ runner.os }}-composer-
 
       - name: Install composer dependencies

@@ -38,19 +38,19 @@ jobs:
       matrix:
         include:
           - os: ubuntu-latest
-            php: '8.2'
+            php: '8.3'
             laravel: '12.*'
             testbench: '10.*'
             filament: '3.*'
             stability: prefer-stable
           - os: ubuntu-latest
-            php: '8.2'
+            php: '8.3'
             laravel: '12.*'
             testbench: '10.*'
             filament: '^4.3.1'
             stability: prefer-lowest
           - os: ubuntu-latest
-            php: '8.2'
+            php: '8.3'
             laravel: '12.*'
             testbench: '10.*'
             filament: '^4.3.1'
@@ -62,7 +62,7 @@ jobs:
             filament: '^4.3.1'
             stability: prefer-stable
           - os: ubuntu-latest
-            php: '8.2'
+            php: '8.3'
             laravel: '12.*'
             testbench: '10.*'
             filament: '5.*'
@@ -74,7 +74,7 @@ jobs:
             filament: '5.*'
             stability: prefer-lowest
           - os: ubuntu-latest
-            php: '8.2'
+            php: '8.3'
             laravel: '12.*'
             testbench: '10.*'
             filament: '5.*'
@@ -319,6 +319,89 @@ jobs:
       - name: Execute tests
         run: vendor/bin/pest --no-coverage
 
+  # The jobs above all use SQLite, which hides differences in quoting, JSON
+  # columns, and case sensitivity. Each server runs one version of Activitylog
+  # so both changes-column layouts are covered.
+  databases:
+    name: ${{ matrix.name }} / Activitylog ${{ matrix.activitylog }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: MySQL 8.4
+            driver: mysql
+            image: mysql:8.4
+            port: 3306
+            health: mysqladmin ping -h 127.0.0.1 -ufilament_logger -psecret
+            activitylog: '^4.5'
+          - name: Postgres 17
+            driver: pgsql
+            image: postgres:17
+            port: 5432
+            health: pg_isready -h 127.0.0.1 -U filament_logger -d filament_logger_test
+            activitylog: '^5.0'
+
+    services:
+      database:
+        image: ${{ matrix.image }}
+        env:
+          MYSQL_DATABASE: filament_logger_test
+          MYSQL_USER: filament_logger
+          MYSQL_PASSWORD: secret
+          MYSQL_ROOT_PASSWORD: secret
+          POSTGRES_DB: filament_logger_test
+          POSTGRES_USER: filament_logger
+          POSTGRES_PASSWORD: secret
+        ports:
+          - ${{ matrix.port }}:${{ matrix.port }}
+        options: >-
+          --health-cmd "${{ matrix.health }}"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@9a96576163ad88ed6f6f2cbf381c5229baf95677
+        with:
+          php-version: '8.4'
+          extensions: none, curl, dom, fileinfo, intl, mbstring, openssl, pdo_mysql, pdo_pgsql, pdo_sqlite, simplexml, sqlite, tokenizer, xml, xmlreader, xmlwriter, zip
+          tools: composer:v2
+          coverage: none
+
+      - name: Resolve Composer cache directory
+        id: composer-cache
+        shell: bash
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Composer downloads
+        uses: actions/cache@v6
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: ${{ runner.os }}-php-8.4-${{ matrix.driver }}-composer-${{ hashFiles('composer.json') }}
+          restore-keys: |
+            ${{ runner.os }}-php-8.4-${{ matrix.driver }}-composer-
+            ${{ runner.os }}-php-8.4-composer-
+            ${{ runner.os }}-composer-
+
+      - name: Install dependencies
+        run: |
+          composer require "spatie/laravel-activitylog:${{ matrix.activitylog }}" --no-update
+          composer update --prefer-stable --prefer-dist --with-all-dependencies --no-progress
+
+      - name: Execute tests
+        run: vendor/bin/pest --no-coverage
+        env:
+          FILAMENT_LOGGER_TEST_DB: ${{ matrix.driver }}
+
   # The single check branch protection requires. A job skipped because a job it
   # needs failed counts as passing for a required check, so this one always
   # runs and fails itself unless every test job succeeded.
@@ -327,7 +410,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     if: ${{ always() }}
-    needs: [test, coverage, laravel13-filament5-required]
+    needs: [test, databases, coverage, laravel13-filament5-required]
     permissions: {}
 
     steps:

@@ -57,6 +57,10 @@ class ActivityExportPresetManager
     /**
      * Apply a preset's filters to a query.
      *
+     * Presets written in config use rule keys (`log_names`, `events`), while
+     * presets saved from the panel hold the table's own filter state
+     * (`log_name.value`, `search.query`). Both shapes are applied.
+     *
      * @template TModel of \Illuminate\Database\Eloquent\Model
      *
      * @param  Builder<TModel>  $query
@@ -65,10 +69,20 @@ class ActivityExportPresetManager
      */
     public static function apply(Builder $query, array $preset): Builder
     {
-        if ($filters = data_get($preset, 'filters')) {
-            return ActivityFilterPresetManager::apply($query, $filters);
+        $filters = data_get($preset, 'filters');
+
+        if (! is_array($filters) || $filters === []) {
+            return $query;
         }
 
-        return $query;
+        ActivityExportCriteria::fromTableFilters($filters)->apply($query);
+
+        // `risk` is the one key both shapes share: a value or list in a rule, a
+        // keyed field in table state. The table form was applied just above.
+        if (is_array($filters['risk'] ?? null) && ! array_is_list($filters['risk'])) {
+            unset($filters['risk']);
+        }
+
+        return ActivityFilterPresetManager::apply($query, $filters);
     }
 }
