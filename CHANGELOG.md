@@ -2,6 +2,28 @@
 
 All notable changes to `filament-logger` will be documented in this file.
 
+## v1.8.1 - 2026-12-28
+
+## Summary
+
+## Fixes
+
+- Handle missing model classes and ignore case in Postgres search by @MrAdder in #109
+
+## Documentation
+
+- Warn about queued exports on releases before v1.8.0 by @MrAdder in #107
+
+## Maintenance
+
+- Remove unused files and dependencies by @MrAdder in #108
+
+## Contributors
+
+@MrAdder
+
+**Full Changelog**: https://github.com/MrAdder/filament-logger/compare/v1.8.0...v1.8.1
+
 ## v1.8.0 - 2026-12-28
 
 ## Summary
