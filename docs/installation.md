@@ -102,3 +102,5 @@ Publish translations with:
 ```bash
 php artisan vendor:publish --tag="filament-logger-translations"
 ```
+
+The interface is translated into every bundled locale. Two lines are left in English on purpose: `log.description` and `log.description_by`. They are saved with each activity, next to event names that are always English, so translating only part of them would store mixed-language text. See [Activity Descriptions](/configuration#activity-descriptions) to change the wording.

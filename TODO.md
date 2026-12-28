@@ -37,8 +37,8 @@ This backlog is focused on improvements that can land during the `1.x` series wi
 
 - [x] Publish a dedicated support matrix for PHP, Laravel, and Filament compatibility in `1.x`.
 - [x] Add end-to-end examples for multi-panel, tenancy, alerts, and custom event setups.
-- [ ] Translate the newer review UI strings into the non-English locale files. All strings are
-      translatable and fall back to English; `TranslationsTest` guards against stale keys.
+- [x] Translate the newer review UI strings into the non-English locale files. New strings fall
+      back to English until translated; `TranslationsTest` guards against stale keys.
 - [x] Add issue templates for bugs, feature requests, and release follow-ups.
 
 ## Quality and maintainability

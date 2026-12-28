@@ -95,6 +95,26 @@ it('returns a flat array of strings for every locale', function () {
     }
 });
 
+it('keeps the placeholders of the English source in every locale', function () {
+    $placeholders = function (string $line): array {
+        preg_match_all('/:[a-z_]+/', $line, $matches);
+        sort($matches[0]);
+
+        return $matches[0];
+    };
+
+    $english = require langPath('en');
+
+    foreach (localeDirectories() as $locale) {
+        foreach (require langPath($locale) as $key => $value) {
+            expect($placeholders($value))->toBe(
+                $placeholders($english[$key]),
+                "Locale '{$locale}' key '{$key}' does not use the same placeholders as English.",
+            );
+        }
+    }
+});
+
 it('builds model activity descriptions from translations', function () {
     app('translator')->addLines([
         'filament-logger.log.description' => ':event van :model',
