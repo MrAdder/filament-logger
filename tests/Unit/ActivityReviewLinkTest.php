@@ -1,15 +1,12 @@
 <?php
 
+use Filament\Schemas\Schema;
 use MrAdder\FilamentLogger\Support\ActivityReviewLink;
 use MrAdder\FilamentLogger\Widgets\HighRiskActionsChartWidget;
 use MrAdder\FilamentLogger\Widgets\TopEventsChartWidget;
 
 class ActivityReviewLinkFakeResource
 {
-    public const ACTIVE_TAB_HIGH_RISK = 'activeTab=high_risk';
-
-    public const TABLE_FILTERS = 'tableFilters';
-
     /**
      * @param  array<int, mixed>  $arguments
      */
@@ -22,14 +19,26 @@ class ActivityReviewLinkFakeResource
     }
 }
 
+/**
+ * Filament 4 renamed the list page's query parameters.
+ */
+function reviewLinkTabParameter(): string
+{
+    return class_exists(Schema::class) ? 'tab' : 'activeTab';
+}
+
+function reviewLinkFiltersParameter(): string
+{
+    return class_exists(Schema::class) ? 'filters' : 'tableFilters';
+}
+
 it('builds activity resource links for saved presets', function () {
     config()->set('filament-logger.activity_resource', ActivityReviewLinkFakeResource::class);
 
     $url = ActivityReviewLink::toSavedPreset('high_risk');
 
     expect($url)
-        ->toBeString()
-        ->toContain(ActivityReviewLinkFakeResource::ACTIVE_TAB_HIGH_RISK);
+        ->toBe('https://example.test/activity?'.reviewLinkTabParameter().'=high_risk');
 });
 
 it('builds activity resource links for playbooks', function () {
@@ -38,9 +47,10 @@ it('builds activity resource links for playbooks', function () {
     $url = ActivityReviewLink::toPlaybook('high_risk_incidents');
 
     expect($url)
-        ->toBeString()
-        ->toContain(ActivityReviewLinkFakeResource::ACTIVE_TAB_HIGH_RISK)
-        ->toContain(ActivityReviewLinkFakeResource::TABLE_FILTERS);
+        ->toBe('https://example.test/activity?'.http_build_query([
+            reviewLinkTabParameter() => 'high_risk',
+            reviewLinkFiltersParameter() => ['created_at' => ['preset' => 'last_30_days']],
+        ]));
 });
 
 it('returns null when no activity resource is configured', function () {
@@ -56,7 +66,7 @@ it('renders chart headings with drill-down links', function () {
     $topEventsHeading = (string) (new TopEventsChartWidget)->getHeading();
 
     expect($highRiskHeading)
-        ->toContain(ActivityReviewLinkFakeResource::ACTIVE_TAB_HIGH_RISK)
+        ->toContain('?'.reviewLinkTabParameter().'=high_risk')
         ->and($topEventsHeading)
-        ->toContain('activeTab=all');
+        ->toContain('?'.reviewLinkTabParameter().'=all');
 });

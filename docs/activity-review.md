@@ -236,9 +236,7 @@ You can link straight to a filtered view. Filament renamed the query parameters 
 /admin/activity-logs?activeTab=high_risk&tableFilters[created_at][preset]=last_30_days
 ```
 
-::: warning Known issue on Filament 4 and 5
-The links built by playbooks and dashboard widgets still use the Filament 3 parameters, so on Filament 4 and 5 they open the activity list without the tab or date filter. Choose the tab and date preset by hand, or link with the parameters above, until this is fixed.
-:::
+Playbooks and dashboard links use the right parameters for your version. On Filament 4 and 5 they opened the unfiltered list before `v1.11.1`.
 
 The Activity page header includes a **Playbooks** action group, and dashboard drill-down links use these playbooks to open coherent filtered review views.
 

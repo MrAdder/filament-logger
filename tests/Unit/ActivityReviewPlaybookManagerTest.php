@@ -1,5 +1,6 @@
 <?php
 
+use Filament\Schemas\Schema;
 use MrAdder\FilamentLogger\Support\ActivityReviewPlaybookManager;
 
 it('provides built-in investigation playbooks', function () {
@@ -18,10 +19,10 @@ it('resolves playbook url parameters with optional date preset', function () {
     $highRisk = ActivityReviewPlaybookManager::toUrlParameters('high_risk_incidents');
     $all = ActivityReviewPlaybookManager::toUrlParameters('all_activity');
 
-    expect($highRisk['activeTab'])->toBe('high_risk')
-        ->and($highRisk['tableFilters']['created_at']['preset'])->toBe('last_30_days')
-        ->and($all['activeTab'])->toBe('all')
-        ->and($all)->not->toHaveKey('tableFilters');
+    [$tab, $filters] = class_exists(Schema::class) ? ['tab', 'filters'] : ['activeTab', 'tableFilters'];
+
+    expect($highRisk)->toBe([$tab => 'high_risk', $filters => ['created_at' => ['preset' => 'last_30_days']]])
+        ->and($all)->toBe([$tab => 'all']);
 });
 
 it('returns empty parameters for unknown playbooks', function () {
