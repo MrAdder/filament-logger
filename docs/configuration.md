@@ -380,13 +380,40 @@ Search terms are matched literally, so a full class name such as `App\Models\Use
 
 Search ignores case, using `ILIKE` on Postgres. The exception is MySQL, which always compares JSON columns case-sensitively, so matches inside `properties` need the same case there.
 
-A `LIKE` over the JSON `properties` column cannot use an index, which makes it the most expensive part of a broad search. On large activity tables you can drop it and keep search on the indexed columns:
+### Speeding Up Search
+
+Searching the `properties` JSON is the most expensive part of a broad search. On large activity tables you can leave it out:
 
 ```php
 'search' => [
     'include_properties' => false,
 ],
 ```
+
+On PostgreSQL you can add a search index instead, which covers `properties` too:
+
+```bash
+php artisan vendor:publish --tag=filament-logger-search-index
+php artisan migrate
+```
+
+Searches with 2,000,000 activities:
+
+| Search | PostgreSQL | PostgreSQL, with the index | MySQL | MySQL, without `properties` |
+|---|---:|---:|---:|---:|
+| Count, no matches | 1.2 s | 6 ms | 3.5 s | 664 ms |
+| Count, 10,000 matches | 1.4 s | 44 ms | 3.8 s | 844 ms |
+| Count, 71,000 matches | 1.4 s | 1.1 s | 3.5 s | 713 ms |
+
+Before adding the index:
+
+- It uses the `pg_trgm` extension. The migration enables it, which needs the `CREATE` privilege on the database. If your user does not have that, ask an administrator to run `create extension pg_trgm` first.
+- It took about a third of the size of the table and 92 seconds to build in this test. Activities can still be recorded while it builds.
+- It adds little to recording an activity: 3.5 ms instead of 3.4 ms each in this test.
+- Terms of one or two characters cannot use it.
+- It includes `properties` only if `include_properties` is on when the migration runs.
+
+On other databases the migration does nothing. MySQL's full-text index was tested as an alternative and was slower than no index whenever the term matched something. There, leave out `properties` or filter by date as well.
 
 If you need more advanced full-text search (language-aware stemming, ranking, or very large datasets), consider integrating a dedicated search engine (e.g., Meilisearch, Algolia, or database full-text indexes) and adapting the filter's query logic.
 
@@ -441,8 +468,8 @@ Median query times with 2,000,000 activities spread over a year, 3% of them high
 | Risk filter: first page | 732 ms | 2.9 ms | 2.6 ms |
 | Risk filter: count | 614 ms | 504 ms | 74 ms |
 | Risk filter: first page, no matches | 651 ms | 1.8 s | 1.1 ms |
-| Search: count | 5.1 s | 5.2 s | 5.2 s |
-| Search without properties: count | 2.2 s | 2.2 s | 2.2 s |
+| Search: count | 3.5 s | 3.5 s | 3.5 s |
+| Search without properties: count | 713 ms | 713 ms | 713 ms |
 | Widget: overview, 30 days | 3.9 s | 313 ms | 316 ms |
 | Widget: trend, 30 days | 277 ms | 32 ms | 32 ms |
 | Widget: high-risk actions, 30 days | 493 ms | 146 ms | 9.1 ms |
@@ -459,8 +486,8 @@ Median query times with 2,000,000 activities spread over a year, 3% of them high
 | Risk filter: first page | 497 ms | 3.8 ms | 3.5 ms |
 | Risk filter: count | 491 ms | 521 ms | 26 ms |
 | Risk filter: first page, no matches | 494 ms | 1.5 s | 1.6 ms |
-| Search: count | 4.1 s | 4.0 s | 4.0 s |
-| Search without properties: count | 1.4 s | 1.4 s | 1.4 s |
+| Search: count | 1.4 s | 1.4 s | 1.4 s |
+| Search without properties: count | 428 ms | 428 ms | 428 ms |
 | Widget: overview, 30 days | 252 ms | 82 ms | 80 ms |
 | Widget: trend, 30 days | 122 ms | 16 ms | 16 ms |
 | Widget: high-risk actions, 30 days | 138 ms | 56 ms | 4.0 ms |
@@ -468,7 +495,7 @@ Median query times with 2,000,000 activities spread over a year, 3% of them high
 | Export: first 500 rows | 156 ms | 12 ms | 13 ms |
 | Export: 500 rows from the middle | 129 ms | 12 ms | 11 ms |
 
-Text search stays slow whatever the indexes, because it reads every row. [Leaving out `properties`](#search) more than halves the time, and narrowing by date first helps further.
+Text search reads every row whatever these indexes. See [Speeding Up Search](#speeding-up-search) for what helps.
 
 Exports take about the same time per row however large they are, as long as the date indexes exist and the rows are sorted by date, which is the default. Sorting the table by another column before a very large export makes it slow down the further it goes.
 

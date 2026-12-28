@@ -176,3 +176,28 @@ it('finds class names in the old and new values', function (string $filter, stri
 
     expect($query->pluck('id')->all())->toBe([$activity->id]);
 })->with(['old' => ['old', 'old'], 'new' => ['new', 'attributes']]);
+
+it('looks people up once instead of for every activity', function () {
+    ['byUser' => $byUser] = seedSearchableActivities();
+
+    $query = ActivityExportCriteria::applySearch(ActivityModel::query(), 'scully');
+
+    expect($query->toSql())->not->toContain('exists')
+        ->and($query->pluck('id')->all())->toBe([$byUser->id]);
+});
+
+it('still finds everyone when very many people match', function () {
+    ['byUser' => $byUser] = seedSearchableActivities();
+
+    foreach (array_chunk(array_map(fn (int $i): array => ['name' => "Scully {$i}"], range(1, 1001)), 500) as $users) {
+        TestUser::query()->insert($users);
+    }
+
+    $last = ActivityModel::create([
+        'description' => 'by the last match',
+        'causer_type' => TestUser::class,
+        'causer_id' => TestUser::query()->max('id'),
+    ]);
+
+    expect(searchActivities('scully'))->toBe([$byUser->id, $last->id]);
+});
