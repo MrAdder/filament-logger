@@ -36,7 +36,7 @@ final class ActivityCausers
      *
      * @param  Builder<TModel>  $query
      */
-    public static function orWhereNameLike(Builder $query, string $needle): void
+    public static function orWhereNameContains(Builder $query, string $term): void
     {
         $types = $query->getModel()->newModelQuery()
             ->distinct()
@@ -50,8 +50,8 @@ final class ActivityCausers
             return;
         }
 
-        $query->orWhereHasMorph('causer', $types, function (Builder $causer) use ($needle): void {
-            $causer->whereLike('name', $needle);
+        $query->orWhereHasMorph('causer', $types, function (Builder $causer) use ($term): void {
+            ActivityTextSearch::where($causer, 'name', $term);
         });
     }
 

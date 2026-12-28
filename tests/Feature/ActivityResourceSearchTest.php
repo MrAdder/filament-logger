@@ -150,3 +150,29 @@ it('ignores case in description presets', function () {
 
     expect($query->pluck('id')->all())->toBe([$email->id]);
 });
+
+it('takes the search term literally', function (string $term, array $match, array $other) {
+    $activity = ActivityModel::create(['description' => 'match', ...$match]);
+    ActivityModel::create(['description' => 'other', ...$other]);
+
+    expect(searchActivities($term))->toBe([$activity->id]);
+})->with([
+    'class name in the subject type' => ['App\\Models\\User', ['subject_type' => 'App\\Models\\User'], ['subject_type' => 'App\\Models\\Order']],
+    'class name in the description' => ['App\\Models\\User', ['description' => 'Updated App\\Models\\User'], []],
+    'class name in the properties' => ['App\\Models\\User', ['properties' => ['type' => 'App\\Models\\User']], []],
+    'percent sign' => ['100%', ['description' => 'Reached 100% of quota'], ['description' => 'Imported 1000 rows']],
+    'underscore' => ['user_id', ['description' => 'Changed user_id'], ['description' => 'Changed user id']],
+    'exclamation mark' => ['Failed!', ['description' => 'Failed! Retrying'], ['description' => 'Failed once']],
+]);
+
+it('finds class names in the old and new values', function (string $filter, string $section) {
+    $activity = ActivityModel::create([
+        'description' => 'match',
+        'properties' => [$section => ['owner_type' => 'App\\Models\\User']],
+    ]);
+    ActivityModel::create(['description' => 'other', 'properties' => [$section => ['owner_type' => 'App\\Models\\Team']]]);
+
+    $query = ActivityExportCriteria::fromArray([$filter => 'App\\Models\\User'])->apply(ActivityModel::query());
+
+    expect($query->pluck('id')->all())->toBe([$activity->id]);
+})->with(['old' => ['old', 'old'], 'new' => ['new', 'attributes']]);
