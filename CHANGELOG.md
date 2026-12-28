@@ -2,6 +2,24 @@
 
 All notable changes to `filament-logger` will be documented in this file.
 
+## v1.11.1 - 2026-12-28
+
+## Summary
+
+## Fixes
+
+- Fix playbook and dashboard links on Filament 4 and 5 by @MrAdder in #119
+
+## Documentation
+
+- Update the docs through v1.11.0 and plan what comes next by @MrAdder in #118
+
+## Contributors
+
+@MrAdder
+
+**Full Changelog**: https://github.com/MrAdder/filament-logger/compare/v1.11.0...v1.11.1
+
 ## v1.11.0 - 2026-12-28
 
 ## Summary
