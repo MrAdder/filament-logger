@@ -100,16 +100,15 @@ final class ActivityChanges
      */
     public static function whereJsonPathLike(Builder $query, string $path, string $value): Builder
     {
-        $needle = '%'.$value.'%';
         $changesPath = self::changesPath($path);
 
         if ($changesPath === null) {
-            return $query->whereLike($path, $needle);
+            return ActivityTextSearch::whereJson($query, $path, $value);
         }
 
-        return $query->where(function (Builder $nested) use ($path, $changesPath, $needle): void {
-            $nested->whereLike($changesPath, $needle)
-                ->orWhereLike($path, $needle);
+        return $query->where(function (Builder $nested) use ($path, $changesPath, $value): void {
+            ActivityTextSearch::whereJson($nested, $changesPath, $value);
+            ActivityTextSearch::whereJson($nested, $path, $value, 'or');
         });
     }
 
