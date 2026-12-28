@@ -14,8 +14,10 @@ use Illuminate\Support\Facades\DB;
 use MrAdder\FilamentLogger\Resources\ActivityResource;
 use MrAdder\FilamentLogger\Support\ActivityAnalytics;
 use MrAdder\FilamentLogger\Support\ActivityExportCriteria;
+use MrAdder\FilamentLogger\Support\ActivityExportPages;
 use MrAdder\FilamentLogger\Tests\Fixtures\Models\TestUser;
 use MrAdder\FilamentLogger\Tests\TestCase;
+use Spatie\Activitylog\Models\Activity as ActivityModel;
 
 require dirname(__DIR__, 2).'/vendor/autoload.php';
 
@@ -108,7 +110,12 @@ $cases = [
     'Widget: high-risk actions, 30 days' => fn () => $analytics->highRiskActions(30, 5),
     'Filter options: subject types' => fn () => $query()->setEagerLoads([])->distinct()->pluck('subject_type'),
     'Export: first 500 rows' => fn () => $query()->orderByDesc('created_at')->orderByDesc('id')->limit(500)->get(),
-    'Export: 500 rows from the middle' => fn () => $query()->orderByDesc('created_at')->orderByDesc('id')->offset(intdiv($rows, 2))->limit(500)->get(),
+    'Export: 500 rows from the middle' => function () use ($query, $rows) {
+        $sorted = $query()->orderByDesc('created_at')->orderByDesc('id');
+        $middle = ActivityModel::query()->findOrFail(intdiv($rows, 2));
+
+        return ActivityExportPages::for($sorted, 500)?->after($sorted, $middle, dated: true)->limit(500)->get();
+    },
 ];
 
 $measure = static function () use ($cases): array {
