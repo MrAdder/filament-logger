@@ -71,13 +71,13 @@ The goal for the `1.x` series is to keep improvements additive and stable while 
 - [x] End-to-end examples for multi-panel, tenancy, alerts, and custom event setups.
 - [x] Caching for the filter option scans, and an optional activity log index migration.
 - [ ] Translation review across the non-English locale files.
-- [ ] Benchmarks against a multi-million row activity table.
+- [x] Benchmarks against a multi-million row activity table.
 
 ### Search and productivity
 
 - [x] Activity search across description, subject, causer, and properties, including tags.
 - [x] Clearer dry-run summaries and reporting for pruning.
-- [ ] A generated or indexed `risk` column so risk filtering avoids a JSON scan.
+- [x] A generated or indexed `risk` column so risk filtering avoids a JSON scan.
 
 ## Live backlog
 
