@@ -2,6 +2,20 @@
 
 All notable changes to `filament-logger` will be documented in this file.
 
+## v1.8.2 - 2026-12-28
+
+## Summary
+
+## Fixes
+
+- Match search terms literally by @MrAdder in #110
+
+## Contributors
+
+@MrAdder
+
+**Full Changelog**: https://github.com/MrAdder/filament-logger/compare/v1.8.1...v1.8.2
+
 ## v1.8.1 - 2026-12-28
 
 ## Summary
