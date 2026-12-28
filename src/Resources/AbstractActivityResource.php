@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Gate;
 use MrAdder\FilamentLogger\Resources\ActivityResource\Pages;
+use MrAdder\FilamentLogger\Support\ActivityCausers;
 use MrAdder\FilamentLogger\Support\ActivitylogCompat;
 
 abstract class AbstractActivityResource extends Resource
@@ -67,7 +68,7 @@ abstract class AbstractActivityResource extends Resource
      */
     public static function getEloquentQuery(): Builder
     {
-        return parent::getEloquentQuery()->with('causer');
+        return parent::getEloquentQuery()->with(ActivityCausers::eagerLoad());
     }
 
     public static function getLabel(): string

@@ -5,7 +5,6 @@ namespace MrAdder\FilamentLogger\Tests;
 use Filament\Facades\Filament;
 use Filament\FilamentServiceProvider;
 use Filament\Panel;
-use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -37,10 +36,6 @@ class TestCase extends Orchestra
         );
 
         $this->setUpDatabaseTables();
-
-        Factory::guessFactoryNamesUsing(
-            fn (string $modelName) => 'MrAdder\\FilamentLogger\\Database\\Factories\\'.class_basename($modelName).'Factory'
-        );
     }
 
     protected function getPackageProviders($app)
@@ -60,12 +55,40 @@ class TestCase extends Orchestra
         config()->set('auth.providers.users.model', Fixtures\Models\TestUser::class);
 
         config()->set('database.default', 'testing');
-        config()->set('database.connections.testing', [
-            'driver' => 'sqlite',
-            'database' => ':memory:',
+        config()->set('database.connections.testing', $this->databaseConnection());
+    }
+
+    /**
+     * SQLite in memory by default. Set FILAMENT_LOGGER_TEST_DB to `mysql` or
+     * `pgsql` to use a server instead; every table in that database is dropped
+     * before each test, so point it at one that holds nothing else.
+     *
+     * @return array<string, mixed>
+     */
+    protected function databaseConnection(): array
+    {
+        $driver = getenv('FILAMENT_LOGGER_TEST_DB') ?: 'sqlite';
+
+        if ($driver === 'sqlite') {
+            return [
+                'driver' => 'sqlite',
+                'database' => ':memory:',
+                'prefix' => '',
+                'foreign_key_constraints' => true,
+            ];
+        }
+
+        return [
+            'driver' => $driver,
+            'host' => getenv('FILAMENT_LOGGER_TEST_DB_HOST') ?: '127.0.0.1',
+            'port' => getenv('FILAMENT_LOGGER_TEST_DB_PORT') ?: ($driver === 'pgsql' ? '5432' : '3306'),
+            'database' => 'filament_logger_test',
+            'username' => 'filament_logger',
+            'password' => 'secret',
+            'charset' => $driver === 'pgsql' ? 'utf8' : 'utf8mb4',
             'prefix' => '',
-            'foreign_key_constraints' => true,
-        ]);
+            'strict' => true,
+        ];
     }
 
     protected function setUpDatabaseTables(): void

@@ -25,7 +25,7 @@ class ActivityResourceV4 extends BaseActivityResource
      */
     protected static function configureFilterFields(Filter $filter, array $fields): Filter
     {
-        return $filter->schema($fields);
+        return $filter->form($fields);
     }
 
     protected static function makeInfolistSection(string $label): Section
