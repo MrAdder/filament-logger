@@ -369,7 +369,9 @@ The activity table includes a broad search box that scans multiple high-value fi
 - `causer` name
 - `properties` JSON (useful for tags or payload values)
 
-Search integrates with existing filters and sorting — it's implemented as a table filter, so applying a search term will narrow results alongside any selected filters or sort order. The search performs SQL `LIKE` matching against these fields (for JSON payloads it performs a `LIKE` against the JSON column), so behavior is predictable across supported database engines.
+Search integrates with existing filters and sorting — it's implemented as a table filter, so applying a search term will narrow results alongside any selected filters or sort order. The search performs SQL `LIKE` matching against these fields (for JSON payloads it performs a `LIKE` against the JSON column).
+
+Search ignores case, using `ILIKE` on Postgres. The exception is MySQL, which always compares JSON columns case-sensitively, so matches inside `properties` need the same case there.
 
 A `LIKE` over the JSON `properties` column cannot use an index, which makes it the most expensive part of a broad search. On large activity tables you can drop it and keep search on the indexed columns:
 

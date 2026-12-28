@@ -104,12 +104,12 @@ final class ActivityChanges
         $changesPath = self::changesPath($path);
 
         if ($changesPath === null) {
-            return $query->where($path, 'like', $needle);
+            return $query->whereLike($path, $needle);
         }
 
         return $query->where(function (Builder $nested) use ($path, $changesPath, $needle): void {
-            $nested->where($changesPath, 'like', $needle)
-                ->orWhere($path, 'like', $needle);
+            $nested->whereLike($changesPath, $needle)
+                ->orWhereLike($path, $needle);
         });
     }
 

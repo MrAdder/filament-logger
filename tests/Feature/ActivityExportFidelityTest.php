@@ -228,7 +228,7 @@ it('breaks timestamp ties by key when paging an export', function () {
 
     expect(array_column(json_decode(stream_get_contents($handle), true), 'id'))->toBe([5, 4, 3, 2, 1])
         ->and($pages)->not->toBeEmpty()
-        ->and($pages->every(fn (string $sql): bool => str_contains($sql, '"created_at" desc, "activity_log"."id" desc')))->toBeTrue();
+        ->and($pages->every(fn (string $sql): bool => str_contains(str_replace(['"', '`'], '', $sql), 'created_at desc, activity_log.id desc')))->toBeTrue();
 });
 
 it('does not repeat rows when activity is recorded during an export', function () {

@@ -126,21 +126,22 @@ final class ActivityExportCriteria implements Arrayable
         }
 
         return $query->where(function (Builder $nested) use ($search): void {
-            $nested->where('description', 'like', "%{$search}%")
-                ->orWhere('subject_type', 'like', "%{$search}%")
-                ->orWhereHas('causer', function (Builder $causer) use ($search): void {
-                    $causer->where('name', 'like', "%{$search}%");
-                });
+            // whereLike() ignores case on every driver; a plain LIKE is
+            // case-sensitive on Postgres.
+            $nested->whereLike('description', "%{$search}%")
+                ->orWhereLike('subject_type', "%{$search}%");
+
+            ActivityCausers::orWhereNameLike($nested, "%{$search}%");
 
             // A LIKE over the JSON properties column can never use an index, so
             // it is opt-out for large activity tables.
             if (config('filament-logger.search.include_properties', true)) {
-                $nested->orWhere('properties', 'like', "%{$search}%");
+                $nested->orWhereLike('properties', "%{$search}%");
 
                 // spatie/laravel-activitylog v5 keeps the old and new values of
                 // a change in their own column, so search that one as well.
                 if (ActivitylogCompat::usesAttributeChanges()) {
-                    $nested->orWhere('attribute_changes', 'like', "%{$search}%");
+                    $nested->orWhereLike('attribute_changes', "%{$search}%");
                 }
             }
         });

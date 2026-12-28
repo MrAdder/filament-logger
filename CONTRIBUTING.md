@@ -47,6 +47,16 @@ composer check     # lint + analyse + test
 npm run docs:build
 ```
 
+Tests use an in-memory SQLite database. CI also runs them on MySQL and Postgres; to do the same locally, start a throwaway server and point the suite at it. Every table in the `filament_logger_test` database is dropped before each test.
+
+```bash
+docker run --rm -d --name filament-logger-db -p 5432:5432 -e POSTGRES_DB=filament_logger_test -e POSTGRES_USER=filament_logger -e POSTGRES_PASSWORD=secret postgres:17
+FILAMENT_LOGGER_TEST_DB=pgsql vendor/bin/pest
+docker stop filament-logger-db
+```
+
+Use `FILAMENT_LOGGER_TEST_DB=mysql` for MySQL, and set `FILAMENT_LOGGER_TEST_DB_HOST` or `FILAMENT_LOGGER_TEST_DB_PORT` if the server is not on `127.0.0.1` and its default port.
+
 Code style is enforced with [Laravel Pint](https://laravel.com/docs/pint) using the config in `pint.json`. Run `composer format` before pushing — CI runs `pint --test` and will fail on unformatted code.
 
 Pint is pinned to an **exact** version in `composer.json`. This package does not commit a `composer.lock`, so an unpinned Pint would let CI resolve a newer release than you have locally and fail on code you never touched — a Pint minor release can add rules to the Laravel preset. Dependabot raises the upgrade as its own PR, where any resulting reformatting is reviewed deliberately. If you bump Pint, run `composer format` in the same PR.

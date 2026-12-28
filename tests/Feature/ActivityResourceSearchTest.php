@@ -2,6 +2,7 @@
 
 use Illuminate\Database\Eloquent\Builder;
 use MrAdder\FilamentLogger\Support\ActivityExportCriteria;
+use MrAdder\FilamentLogger\Support\ActivityFilterPresetManager;
 use MrAdder\FilamentLogger\Tests\Fixtures\Models\TestUser;
 use Spatie\Activitylog\Models\Activity as ActivityModel;
 
@@ -124,4 +125,28 @@ it('is reachable through the resource filter', function () {
 
     expect($results)->toContain($email->id)
         ->and($results)->not->toContain($order->id);
+});
+
+it('ignores case', function (string $term, string $expected) {
+    $activities = seedSearchableActivities();
+
+    expect(searchActivities($term))->toBe([$activities[$expected]->id]);
+})->with([
+    'description' => ['EMAIL ADDRESS', 'email'],
+    'causer name' => ['scully', 'byUser'],
+]);
+
+it('ignores case in the subject type', function () {
+    $invoice = ActivityModel::create(['description' => 'Archived', 'subject_type' => 'App\\Models\\Invoice', 'subject_id' => 1]);
+    seedSearchableActivities();
+
+    expect(searchActivities('INVOICE'))->toBe([$invoice->id]);
+});
+
+it('ignores case in description presets', function () {
+    ['email' => $email] = seedSearchableActivities();
+
+    $query = ActivityFilterPresetManager::apply(ActivityModel::query(), ['description_contains' => ['UPDATED email', 'nothing']]);
+
+    expect($query->pluck('id')->all())->toBe([$email->id]);
 });
