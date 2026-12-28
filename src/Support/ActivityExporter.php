@@ -276,7 +276,7 @@ class ActivityExporter
         $chunkSize = (int) config('filament-logger.exports.chunk_size', 500);
 
         $this->stabilizePaging($query)
-            ->with(['causer', 'subject'])
+            ->with(ActivityCausers::eagerLoad())
             ->chunk($chunkSize, function ($activities) use ($callback): void {
                 foreach ($activities as $activity) {
                     $callback($this->formatRow($activity));
