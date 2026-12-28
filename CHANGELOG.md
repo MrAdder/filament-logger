@@ -2,6 +2,21 @@
 
 All notable changes to `filament-logger` will be documented in this file.
 
+## v1.10.0 - 2026-12-28
+
+## Summary
+
+## Features
+
+- Show what changed first in the activity diff by @MrAdder in #115
+- Add an optional risk index and a benchmark by @MrAdder in #114
+
+## Contributors
+
+@MrAdder
+
+**Full Changelog**: https://github.com/MrAdder/filament-logger/compare/v1.9.0...v1.10.0
+
 ## v1.9.0 - 2026-12-28
 
 ## Summary
