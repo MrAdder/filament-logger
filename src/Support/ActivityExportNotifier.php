@@ -136,9 +136,9 @@ class ActivityExportNotifier
 
         $notification = $danger ? $notification->danger() : $notification->success();
 
-        if ($url !== null && class_exists('Filament\\Notifications\\Actions\\Action')) {
-            $action = 'Filament\\Notifications\\Actions\\Action';
+        $action = $this->notificationActionClass();
 
+        if ($url !== null && $action !== null) {
             $notification = $notification->actions([
                 $action::make('download')
                     ->label(__('filament-logger::filament-logger.export.download'))
@@ -147,6 +147,21 @@ class ActivityExportNotifier
         }
 
         return $notification;
+    }
+
+    /**
+     * Filament 3 has a dedicated notification action. Filament 4 and 5 removed
+     * it in favour of the unified action class.
+     */
+    protected function notificationActionClass(): ?string
+    {
+        foreach (['Filament\\Notifications\\Actions\\Action', 'Filament\\Actions\\Action'] as $class) {
+            if (class_exists($class)) {
+                return $class;
+            }
+        }
+
+        return null;
     }
 
     protected function resolveUser(mixed $userId, ?string $userClass): ?Authenticatable

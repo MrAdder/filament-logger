@@ -512,7 +512,7 @@ php artisan filament-logger:prune-exports --days=7 --dry-run
 
 ### Filters
 
-A queued export reproduces the filters that were applied in the table when it was requested — search term, log name, subject type, risk, date filter and preset, and the old/new property filters — along with any selected export preset. The filter state is serialised into the job rather than the query itself, because an Eloquent builder cannot cross the queue.
+A queued export contains the same rows as the table the user requested it from. The active tab, the current tenant, every filter (including your own custom ones), and any selected export preset are captured when the export is requested and stored in the job, so the worker needs no panel or tenant context. Relative dates such as "Last 24 Hours" are measured from the request, not from when the job runs.
 
 ### CSV and spreadsheet formulas
 

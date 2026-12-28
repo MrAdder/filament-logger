@@ -93,8 +93,10 @@ final class ActivityChanges
      * filters have always used. It stays the filter's name so saved filter and
      * export presets keep working; only the column it is matched against grows.
      *
-     * @param  Builder<Model>  $query
-     * @return Builder<Model>
+     * @template TModel of \Illuminate\Database\Eloquent\Model
+     *
+     * @param  Builder<TModel>  $query
+     * @return Builder<TModel>
      */
     public static function whereJsonPathLike(Builder $query, string $path, string $value): Builder
     {

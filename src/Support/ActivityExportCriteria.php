@@ -4,7 +4,6 @@ namespace MrAdder\FilamentLogger\Support;
 
 use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Model;
 
 /**
  * A serializable description of the filters applied to an activity export.
@@ -70,8 +69,10 @@ final class ActivityExportCriteria implements Arrayable
     }
 
     /**
-     * @param  Builder<Model>  $query
-     * @return Builder<Model>
+     * @template TModel of \Illuminate\Database\Eloquent\Model
+     *
+     * @param  Builder<TModel>  $query
+     * @return Builder<TModel>
      */
     public function apply(Builder $query): Builder
     {
@@ -94,7 +95,9 @@ final class ActivityExportCriteria implements Arrayable
     }
 
     /**
-     * @param  Builder<Model>  $query
+     * @template TModel of \Illuminate\Database\Eloquent\Model
+     *
+     * @param  Builder<TModel>  $query
      */
     protected function applyExportPreset(Builder $query, string $key): void
     {
@@ -111,8 +114,10 @@ final class ActivityExportCriteria implements Arrayable
      * Shared so the queued export, the direct export, and the table itself all
      * interpret a search term the same way.
      *
-     * @param  Builder<Model>  $query
-     * @return Builder<Model>
+     * @template TModel of \Illuminate\Database\Eloquent\Model
+     *
+     * @param  Builder<TModel>  $query
+     * @return Builder<TModel>
      */
     public static function applySearch(Builder $query, string $search): Builder
     {
