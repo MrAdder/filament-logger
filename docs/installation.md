@@ -4,14 +4,23 @@
 
 | Package | Version |
 |---|---|
-| PHP | `^8.2` |
+| PHP | `^8.3` |
 | Filament | `^3.0`, `^4.3.1`, or `^5.0` |
 | Laravel contracts | `^12.0` or `^13.0` |
 | spatie/laravel-activitylog | `^4.5` or `^5.0` |
 
-`spatie/laravel-activitylog` v5 itself needs PHP `8.4+` and Laravel `12+`. On PHP 8.2 and 8.3, Composer keeps you on v4, which this package continues to support in full.
+`spatie/laravel-activitylog` v5 itself needs PHP `8.4+` and Laravel `12+`. On PHP 8.3, Composer keeps you on v4, which this package continues to support in full.
 
 Filament 4 support starts at `4.3.1` because earlier `4.x` releases were affected by an upstream security issue fixed in `4.3.1`. See the [Filament security advisory](https://github.com/filamentphp/filament/security/advisories/GHSA-pvcv-q3q7-266g) and the [v4.3.1 release notes](https://github.com/filamentphp/filament/releases/tag/v4.3.1).
+
+### Why PHP 8.2 is no longer supported
+
+PHP 8.2 support was dropped after `v1.7.1`, for two reasons:
+
+- **PHP 8.2 stops receiving security fixes.** Its support window ends on 31 December 2026.
+- **Composer refuses to install Filament on it.** Filament depends on `openspout/openspout`, which has a high-severity advisory ([GHSA-84qc-g7hh-cwgg](https://github.com/openspout/openspout/security/advisories/GHSA-84qc-g7hh-cwgg)). The patched `4.x` release needs PHP 8.3, and Composer blocks the affected ones by default.
+
+If you are still on PHP 8.2, upgrade to PHP 8.3 or later. Until you can, Composer keeps you on `v1.7.1`, but that release will not receive further fixes.
 
 ### Why Laravel 11 is no longer supported
 
