@@ -53,13 +53,11 @@
         "phpstan/extension-installer": "^1.1",
         "phpstan/phpstan-deprecation-rules": "^2.0",
         "phpstan/phpstan-phpunit": "^2.0",
-        "phpunit/phpunit": "^11.5 | ^12.5.22",
-        "spatie/laravel-ray": "^1.26"
+        "phpunit/phpunit": "^11.5 | ^12.5.22"
     },
     "autoload": {
         "psr-4": {
-            "MrAdder\\FilamentLogger\\": "src",
-            "MrAdder\\FilamentLogger\\Database\\Factories\\": "database/factories"
+            "MrAdder\\FilamentLogger\\": "src"
         }
     },
     "autoload-dev": {
@@ -73,6 +71,8 @@
             "/.github",
             "/.gitattributes",
             "/.gitignore",
+            "/CONTRIBUTING.md",
+            "/TODO.md",
             "/art",
             "/bootstrap",
             "/build",
@@ -85,6 +85,7 @@
             "/phpstan.neon.dist",
             "/phpunit.xml.dist",
             "/pint.json",
+            "/sonar-project.properties",
             "/tests"
         ]
     },

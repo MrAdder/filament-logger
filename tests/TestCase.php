@@ -5,7 +5,6 @@ namespace MrAdder\FilamentLogger\Tests;
 use Filament\Facades\Filament;
 use Filament\FilamentServiceProvider;
 use Filament\Panel;
-use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -37,10 +36,6 @@ class TestCase extends Orchestra
         );
 
         $this->setUpDatabaseTables();
-
-        Factory::guessFactoryNamesUsing(
-            fn (string $modelName) => 'MrAdder\\FilamentLogger\\Database\\Factories\\'.class_basename($modelName).'Factory'
-        );
     }
 
     protected function getPackageProviders($app)
