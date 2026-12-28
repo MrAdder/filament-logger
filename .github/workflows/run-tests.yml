@@ -38,19 +38,19 @@ jobs:
       matrix:
         include:
           - os: ubuntu-latest
-            php: '8.2'
+            php: '8.3'
             laravel: '12.*'
             testbench: '10.*'
             filament: '3.*'
             stability: prefer-stable
           - os: ubuntu-latest
-            php: '8.2'
+            php: '8.3'
             laravel: '12.*'
             testbench: '10.*'
             filament: '^4.3.1'
             stability: prefer-lowest
           - os: ubuntu-latest
-            php: '8.2'
+            php: '8.3'
             laravel: '12.*'
             testbench: '10.*'
             filament: '^4.3.1'
@@ -62,7 +62,7 @@ jobs:
             filament: '^4.3.1'
             stability: prefer-stable
           - os: ubuntu-latest
-            php: '8.2'
+            php: '8.3'
             laravel: '12.*'
             testbench: '10.*'
             filament: '5.*'
@@ -74,7 +74,7 @@ jobs:
             filament: '5.*'
             stability: prefer-lowest
           - os: ubuntu-latest
-            php: '8.2'
+            php: '8.3'
             laravel: '12.*'
             testbench: '10.*'
             filament: '5.*'
