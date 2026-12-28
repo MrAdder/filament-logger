@@ -448,7 +448,7 @@ Median query times with 2,000,000 activities spread over a year, 3% of them high
 | Widget: high-risk actions, 30 days | 493 ms | 146 ms | 9.1 ms |
 | Filter options: subject types | 0.9 ms | 1.7 ms | 0.8 ms |
 | Export: first 500 rows | 1.1 s | 15 ms | 11 ms |
-| Export: 500 rows from the middle | 1.4 s | 13 ms | 12 ms |
+| Export: 500 rows from the middle | 987 ms | 12 ms | 11 ms |
 
 **PostgreSQL 17**
 
@@ -466,7 +466,7 @@ Median query times with 2,000,000 activities spread over a year, 3% of them high
 | Widget: high-risk actions, 30 days | 138 ms | 56 ms | 4.0 ms |
 | Filter options: subject types | 105 ms | 102 ms | 103 ms |
 | Export: first 500 rows | 156 ms | 12 ms | 13 ms |
-| Export: 500 rows from the middle | 144 ms | 14 ms | 12 ms |
+| Export: 500 rows from the middle | 129 ms | 12 ms | 11 ms |
 
 Text search stays slow whatever the indexes, because it reads every row. [Leaving out `properties`](#search) more than halves the time, and narrowing by date first helps further.
 
