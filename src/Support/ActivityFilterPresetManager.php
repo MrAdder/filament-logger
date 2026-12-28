@@ -84,8 +84,8 @@ class ActivityFilterPresetManager
         if ($descriptionContains = data_get($rule, 'description_contains')) {
             $query->where(function (Builder $query) use ($descriptionContains): void {
                 foreach (array_values((array) $descriptionContains) as $index => $needle) {
-                    $method = $index === 0 ? 'where' : 'orWhere';
-                    $query->{$method}('description', 'like', '%'.$needle.'%');
+                    $method = $index === 0 ? 'whereLike' : 'orWhereLike';
+                    $query->{$method}('description', '%'.$needle.'%');
                 }
             });
         }

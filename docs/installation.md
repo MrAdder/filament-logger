@@ -4,14 +4,31 @@
 
 | Package | Version |
 |---|---|
-| PHP | `^8.2` |
+| PHP | `^8.3` |
 | Filament | `^3.0`, `^4.3.1`, or `^5.0` |
 | Laravel contracts | `^12.0` or `^13.0` |
 | spatie/laravel-activitylog | `^4.5` or `^5.0` |
 
-`spatie/laravel-activitylog` v5 itself needs PHP `8.4+` and Laravel `12+`. On PHP 8.2 and 8.3, Composer keeps you on v4, which this package continues to support in full.
+`spatie/laravel-activitylog` v5 itself needs PHP `8.4+` and Laravel `12+`. On PHP 8.3, Composer keeps you on v4, which this package continues to support in full.
 
 Filament 4 support starts at `4.3.1` because earlier `4.x` releases were affected by an upstream security issue fixed in `4.3.1`. See the [Filament security advisory](https://github.com/filamentphp/filament/security/advisories/GHSA-pvcv-q3q7-266g) and the [v4.3.1 release notes](https://github.com/filamentphp/filament/releases/tag/v4.3.1).
+
+### Why PHP 8.2 is no longer supported
+
+PHP 8.2 support was dropped after `v1.7.1`, for two reasons:
+
+- **PHP 8.2 stops receiving security fixes.** Its support window ends on 31 December 2026.
+- **Composer refuses to install Filament on it.** Filament depends on `openspout/openspout`, which has a high-severity advisory ([GHSA-84qc-g7hh-cwgg](https://github.com/openspout/openspout/security/advisories/GHSA-84qc-g7hh-cwgg)). The patched `4.x` release needs PHP 8.3, and Composer blocks the affected ones by default.
+
+If you are still on PHP 8.2, upgrade to PHP 8.3 or later. Until you can, `v1.7.1` is the last release that supports PHP 8.2, but it will not receive further fixes.
+
+::: warning Turn off queued exports on v1.6.0 to v1.7.1
+These releases have a [known security issue](https://github.com/MrAdder/filament-logger/security/advisories/GHSA-226c-36wc-9fwp): a queued export can include activity the user should not see, including other tenants' activity. It is fixed in `v1.8.0`.
+
+Queued exports are off by default. If you turned them on and cannot upgrade yet, set `exports.queue.enabled` to `false` in `config/filament-logger.php`. Direct downloads are not affected.
+
+Composer may also refuse to install these releases because of the advisory.
+:::
 
 ### Why Laravel 11 is no longer supported
 
@@ -22,7 +39,7 @@ Laravel 11 support was dropped after `v1.6.3`, for four reasons:
 - **An authentication bypass breaks the audit trail.** This package records *who* did what. If the framework can be tricked into authenticating the wrong user, every activity's causer is open to doubt, and the log can no longer be relied on for security reviews or compliance.
 - **Composer refuses to install it.** Composer blocks packages with known security advisories by default, so Laravel 11 cannot be installed in CI without switching that protection off. A combination the package cannot test is a combination it cannot honestly claim to support.
 
-If you are still on Laravel 11, upgrade to Laravel `12.68.0` / `13.29.0` or later. Until you can, `composer require mradder/filament-logger:~1.6.3` keeps you on the last release that supports Laravel 11, but that release will not receive further fixes.
+If you are still on Laravel 11, upgrade to Laravel `12.68.0` / `13.29.0` or later. Until you can, `composer require mradder/filament-logger:~1.6.3` keeps you on the last release that supports Laravel 11, but that release will not receive further fixes. The queued export warning above applies to it too.
 
 The package includes compatibility shims for Filament `3.x`, `4.x`, and `5.x`, and the supported range is verified against the CI matrix. If a future Filament release introduces a new breaking API change, a follow-up package update may still be required.
 

@@ -2,6 +2,72 @@
 
 All notable changes to `filament-logger` will be documented in this file.
 
+## v1.8.2 - 2026-12-28
+
+## Summary
+
+## Fixes
+
+- Match search terms literally by @MrAdder in #110
+
+## Contributors
+
+@MrAdder
+
+**Full Changelog**: https://github.com/MrAdder/filament-logger/compare/v1.8.1...v1.8.2
+
+## v1.8.1 - 2026-12-28
+
+## Summary
+
+## Fixes
+
+- Handle missing model classes and ignore case in Postgres search by @MrAdder in #109
+
+## Documentation
+
+- Warn about queued exports on releases before v1.8.0 by @MrAdder in #107
+
+## Maintenance
+
+- Remove unused files and dependencies by @MrAdder in #108
+
+## Contributors
+
+@MrAdder
+
+**Full Changelog**: https://github.com/MrAdder/filament-logger/compare/v1.8.0...v1.8.1
+
+## v1.8.0 - 2026-12-28
+
+## Summary
+
+## Fixes
+
+- Fix export scoping, presets, paging and pruning by @MrAdder in #103
+
+## Security
+
+- Update Vite to 6.4.6 for the docs site by @MrAdder in #104
+- Fix export scoping, presets, paging and pruning by @MrAdder in #103
+- Override Vite to 6.4.5 for the docs site by @MrAdder in #87
+
+## Testing and CI
+
+- Migrate release-drafter config to the unified category model by @MrAdder in #88
+
+## Maintenance
+
+- Update Vite to 6.4.6 for the docs site by @MrAdder in #104
+- Drop PHP 8.2 support and fix CI installs by @MrAdder in #105
+- chore(deps): bump shivammathur/setup-php from d59004228537ca90c8dca680592a08a675bf52b6 to 9a96576163ad88ed6f6f2cbf381c5229baf95677 by @[dependabot[bot]](https://github.com/apps/dependabot) in #84
+
+## Contributors
+
+@MrAdder and [@dependabot[bot]](https://github.com/apps/dependabot)
+
+**Full Changelog**: https://github.com/MrAdder/filament-logger/compare/v1.7.1...v1.8.0
+
 ## v1.7.1 - 2026-11-04
 
 ## Summary

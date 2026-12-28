@@ -47,7 +47,11 @@ class PruneActivitiesCommand extends Command
         }
 
         if ($excludedLogNames !== []) {
-            $query->whereNotIn('log_name', $excludedLogNames);
+            // NOT IN is never true for NULL, so entries without a log name have
+            // to be let through explicitly or they would be kept forever.
+            $query->where(fn (Builder $query): Builder => $query
+                ->whereNotIn('log_name', $excludedLogNames)
+                ->orWhereNull('log_name'));
         }
 
         $count = (clone $query)->count();
@@ -121,7 +125,8 @@ class PruneActivitiesCommand extends Command
         $parts = [];
 
         foreach ($breakdown as $logName => $count) {
-            $parts[] = "{$logName} ({$count})";
+            $label = $logName === '' ? '[no log name]' : $logName;
+            $parts[] = "{$label} ({$count})";
         }
 
         return 'Matching records by log name: '.implode(', ', $parts).'.';

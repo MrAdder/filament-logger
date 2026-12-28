@@ -17,7 +17,7 @@ Please read this guide before opening a pull request.
 
 - Search existing issues before opening a new one.
 - Use the issue form for bugs, features, documentation, or maintenance work.
-- Review [ROADMAP.md](./ROADMAP.md) and [TODO.md](./TODO.md) if you want to work on planned `1.x` improvements.
+- Review the [roadmap](./docs/roadmap.md) and [TODO.md](./TODO.md) if you want to work on planned `1.x` improvements.
 - If you want to work on an existing issue, leave a comment so effort does not overlap unnecessarily.
 
 ## Security issues
@@ -46,6 +46,16 @@ composer test      # vendor/bin/pest
 composer check     # lint + analyse + test
 npm run docs:build
 ```
+
+Tests use an in-memory SQLite database. CI also runs them on MySQL and Postgres; to do the same locally, start a throwaway server and point the suite at it. Every table in the `filament_logger_test` database is dropped before each test.
+
+```bash
+docker run --rm -d --name filament-logger-db -p 5432:5432 -e POSTGRES_DB=filament_logger_test -e POSTGRES_USER=filament_logger -e POSTGRES_PASSWORD=secret postgres:17
+FILAMENT_LOGGER_TEST_DB=pgsql vendor/bin/pest
+docker stop filament-logger-db
+```
+
+Use `FILAMENT_LOGGER_TEST_DB=mysql` for MySQL, and set `FILAMENT_LOGGER_TEST_DB_HOST` or `FILAMENT_LOGGER_TEST_DB_PORT` if the server is not on `127.0.0.1` and its default port.
 
 Code style is enforced with [Laravel Pint](https://laravel.com/docs/pint) using the config in `pint.json`. Run `composer format` before pushing — CI runs `pint --test` and will fail on unformatted code.
 
@@ -102,7 +112,7 @@ If you update docs:
 
 Release notes are managed by maintainers during the release process, but PRs should still provide enough context to write clear changelog entries later.
 
-If your work changes roadmap direction or adds a meaningful new capability, mention that in the PR so maintainers can keep [ROADMAP.md](./ROADMAP.md) current.
+If your work changes roadmap direction or adds a meaningful new capability, mention that in the PR so maintainers can keep the [roadmap](./docs/roadmap.md) current.
 
 ## Questions
 
