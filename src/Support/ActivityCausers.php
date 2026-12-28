@@ -18,6 +18,9 @@ use ReflectionProperty;
  */
 final class ActivityCausers
 {
+    /** Above this many matching people, let the database join them instead. */
+    protected const MAX_IDS = 1000;
+
     /**
      * The eager load to pass to `with()`. Causers whose class is gone are left
      * as null; their type and id are still on the activity itself.
@@ -38,21 +41,35 @@ final class ActivityCausers
      */
     public static function orWhereNameContains(Builder $query, string $term): void
     {
-        $types = $query->getModel()->newModelQuery()
-            ->distinct()
-            ->whereNotNull('causer_type')
-            ->pluck('causer_type')
-            ->filter(static fn (mixed $type): bool => self::typeExists((string) $type))
-            ->values()
-            ->all();
+        $relation = $query->getRelation('causer');
 
-        if ($types === []) {
+        if (! $relation instanceof MorphTo) {
             return;
         }
 
-        $query->orWhereHasMorph('causer', $types, function (Builder $causer) use ($term): void {
-            ActivityTextSearch::where($causer, 'name', $term);
-        });
+        foreach (self::types($query->getModel()) as $type) {
+            $class = Relation::getMorphedModel($type) ?? $type;
+            /** @var Model $causer */
+            $causer = new $class;
+            $key = $relation->getOwnerKeyName() ?: $causer->getKeyName();
+
+            // Looking the people up first means the database compares an
+            // indexed id, rather than checking a name for every activity.
+            $ids = ActivityTextSearch::where($causer->newQuery(), 'name', $term)
+                ->limit(self::MAX_IDS + 1)
+                ->pluck($causer->qualifyColumn($key));
+
+            if ($ids->count() > self::MAX_IDS) {
+                $query->orWhereHasMorph('causer', [$type], function (Builder $causer) use ($term): void {
+                    ActivityTextSearch::where($causer, 'name', $term);
+                });
+            } elseif ($ids->isNotEmpty()) {
+                $query->orWhere(fn (Builder $query) => $query
+                    ->where($query->qualifyColumn($relation->getMorphType()), $causer->getMorphClass())
+                    // The column may hold text, for applications using UUIDs.
+                    ->whereIn($query->qualifyColumn($relation->getForeignKeyName()), $ids->map(strval(...))->all()));
+            }
+        }
     }
 
     /**
@@ -66,6 +83,30 @@ final class ActivityCausers
         if (filled($type) && ! self::typeExists((string) $type)) {
             $activity->setRelation('causer', null);
         }
+    }
+
+    /**
+     * The causer types in use whose class still exists. Each step jumps to the
+     * next type in the index, where a distinct query can read every activity.
+     *
+     * @return array<int, string>
+     */
+    protected static function types(Model $activity): array
+    {
+        $types = [];
+        $type = null;
+
+        do {
+            $type = $activity->newModelQuery()
+                ->when($type !== null, static fn (Builder $query) => $query->where('causer_type', '>', $type))
+                ->min('causer_type');
+
+            if ($type !== null && self::typeExists((string) $type)) {
+                $types[] = (string) $type;
+            }
+        } while ($type !== null);
+
+        return $types;
     }
 
     protected static function typeExists(string $type): bool

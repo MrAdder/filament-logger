@@ -11,7 +11,10 @@ function publishableMigrationPaths(): array
 {
     $groups = ServiceProvider::$publishGroups;
 
-    return array_keys($groups['filament-logger-migrations'] ?? []);
+    return array_keys([
+        ...$groups['filament-logger-migrations'] ?? [],
+        ...$groups['filament-logger-search-index'] ?? [],
+    ]);
 }
 
 it('publishes the export presets migration', function () {
@@ -30,6 +33,11 @@ it('publishes the optional activity log index migration', function () {
     );
 
     expect($matches)->not->toBeEmpty();
+});
+
+it('keeps the search index out of the default migrations', function () {
+    expect(implode(' ', array_keys(ServiceProvider::$publishGroups['filament-logger-migrations'])))
+        ->not->toContain('search_index');
 });
 
 it('ships every migration file it registers', function () {

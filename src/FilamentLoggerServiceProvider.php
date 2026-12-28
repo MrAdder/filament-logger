@@ -99,6 +99,12 @@ class FilamentLoggerServiceProvider extends PackageServiceProvider
     {
         parent::bootingPackage();
 
+        // Under its own tag because the index is large and only for Postgres.
+        $searchIndex = '2026_12_28_000001_add_filament_logger_search_index_to_activity_log_table.php';
+        $this->publishes([
+            dirname(__DIR__).'/database/migrations/'.$searchIndex => database_path('migrations/'.$searchIndex),
+        ], 'filament-logger-search-index');
+
         if (config('filament-logger.access.enabled')) {
             $this->registerAuthEventListeners();
         }

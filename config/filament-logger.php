@@ -32,9 +32,9 @@ return [
     ],
 
     'search' => [
-        // The properties column is JSON and cannot use an index, so a LIKE scan
-        // over it is the most expensive part of a broad search. Disable this on
-        // large installs to keep search on the indexed columns only.
+        // Searching the properties JSON is the most expensive part of a broad
+        // search. On large installs, disable this or, on Postgres, add the
+        // optional search index.
         'include_properties' => true,
     ],
 
