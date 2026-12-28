@@ -1,7 +1,7 @@
 name-template: 'v$RESOLVED_VERSION'
 tag-template: 'v$RESOLVED_VERSION'
 version-template: '$MAJOR.$MINOR.$PATCH'
-change-template: '- $TITLE by @$AUTHOR in #$NUMBER'
+change-template: '- $CHANGE_TITLE by @$CHANGE_AUTHOR in $CHANGE_REFERENCE'
 change-title-escapes: '\<*_&`'
 no-changes-template: '- No user-facing changes in this release.'
 template: |
