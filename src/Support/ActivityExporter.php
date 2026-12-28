@@ -273,19 +273,25 @@ class ActivityExporter
      */
     protected function streamRows(Builder $query, callable $callback): void
     {
-        $chunkSize = (int) config('filament-logger.exports.chunk_size', 500);
+        $chunkSize = max((int) config('filament-logger.exports.chunk_size', 500), 1);
 
-        $this->stabilizePaging($query)
-            ->with(ActivityCausers::eagerLoad())
-            ->chunk($chunkSize, function ($activities) use ($callback): void {
-                foreach ($activities as $activity) {
-                    $callback($this->formatRow($activity));
-                }
-            });
+        $query = $this->stabilizePaging($query)->with(ActivityCausers::eagerLoad());
+
+        $write = function ($activities) use ($callback): void {
+            foreach ($activities as $activity) {
+                $callback($this->formatRow($activity));
+            }
+        };
+
+        $pages = ActivityExportPages::for($query, $chunkSize);
+
+        $pages instanceof ActivityExportPages
+            ? $pages->each($write)
+            : $query->chunk($chunkSize, $write);
     }
 
     /**
-     * Rows are read in offset pages, so the order has to be total and the set
+     * Rows are read in pages, so the order has to be total and the set
      * must not grow underneath it. Activities sharing a timestamp can otherwise
      * swap pages, and new activity pushes rows already read onto the next one;
      * either way rows are skipped or repeated.

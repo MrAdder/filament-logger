@@ -448,7 +448,7 @@ Median query times with 2,000,000 activities spread over a year, 3% of them high
 | Widget: high-risk actions, 30 days | 493 ms | 146 ms | 9.1 ms |
 | Filter options: subject types | 0.9 ms | 1.7 ms | 0.8 ms |
 | Export: first 500 rows | 1.1 s | 15 ms | 11 ms |
-| Export: 500 rows from the middle | 4.1 s | 4.5 s | 4.3 s |
+| Export: 500 rows from the middle | 1.4 s | 13 ms | 12 ms |
 
 **PostgreSQL 17**
 
@@ -466,12 +466,11 @@ Median query times with 2,000,000 activities spread over a year, 3% of them high
 | Widget: high-risk actions, 30 days | 138 ms | 56 ms | 4.0 ms |
 | Filter options: subject types | 105 ms | 102 ms | 103 ms |
 | Export: first 500 rows | 156 ms | 12 ms | 13 ms |
-| Export: 500 rows from the middle | 634 ms | 142 ms | 142 ms |
+| Export: 500 rows from the middle | 144 ms | 14 ms | 12 ms |
 
-Two things stay slow whatever the indexes:
+Text search stays slow whatever the indexes, because it reads every row. [Leaving out `properties`](#search) more than halves the time, and narrowing by date first helps further.
 
-- **Text search** reads every row. [Leaving out `properties`](#search) more than halves the time, and narrowing by date first helps further.
-- **Exports of very large selections** get slower the further they go, most noticeably on MySQL. Export a date range at a time instead of the whole table.
+Exports take about the same time per row however large they are, as long as the date indexes exist and the rows are sorted by date, which is the default. Sorting the table by another column before a very large export makes it slow down the further it goes.
 
 To repeat the benchmark, clone the repository and run `php tests/Benchmark/activity-table.php`. It uses the test suite's database settings and **drops every table in that database first**.
 
