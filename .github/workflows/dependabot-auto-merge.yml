@@ -1,7 +1,9 @@
 name: Dependabot Auto Merge
 
 on:
-  pull_request_target:
+  # Not pull_request_target: GitHub blocks it on public repositories by default.
+  # Dependabot branches live in this repository, so the permissions below apply.
+  pull_request:
     types:
       - opened
       - reopened
@@ -29,6 +31,6 @@ jobs:
 
       - name: Enable auto-merge for patch and minor updates
         if: contains(fromJSON('["version-update:semver-patch","version-update:semver-minor"]'), steps.metadata.outputs.update-type)
-        run: gh pr merge --auto --merge "${{ github.event.pull_request.html_url }}"
+        run: gh pr merge --auto --squash "${{ github.event.pull_request.html_url }}"
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
