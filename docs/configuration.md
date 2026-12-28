@@ -8,6 +8,8 @@ Out of the box the package logs:
 - auth and access activity
 - notification events
 
+Each of these can be turned off with its own `enabled` key: `resources.enabled`, `access.enabled` and `notifications.enabled`.
+
 If you want to log additional non-resource models, register them in `filament-logger.models.register`.
 
 ## Resource Logging
@@ -23,6 +25,16 @@ Resource observers are enabled by default and can ignore noisy attributes global
     ],
     'ignore_for_resources' => [
         App\Filament\Resources\UserResource::class => ['last_seen_at', 'login_count'],
+    ],
+],
+```
+
+To leave a resource out altogether, list it in `resources.exclude`:
+
+```php
+'resources' => [
+    'exclude' => [
+        App\Filament\Resources\DraftResource::class,
     ],
 ],
 ```
@@ -63,6 +75,16 @@ Auth event logging is configurable per event:
 
 The 2FA recovery event is only registered when the Fortify event class is available.
 
+Each entry stores the user agent, cut to `user_agent_max_length` characters, unless `store_user_agent` is `false`. A failed login also stores what the person tried to sign in with. `identifier_keys` lists the credential fields that may be kept, so add yours if people sign in with something else:
+
+```php
+'access' => [
+    'store_user_agent' => true,
+    'user_agent_max_length' => 255,
+    'identifier_keys' => ['email', 'username', 'login'],
+],
+```
+
 In multi-guard applications, you can scope guard-based access logging with `access.guards`:
 
 ```php
@@ -95,9 +117,40 @@ You can also redact stored IP addresses at view/export time for users who do not
 
 This is useful when security reviewers need full IP addresses but most admin users should only see `[REDACTED]`.
 
+## Notification Logging
+
+Sent and failed notifications are logged by name. The recipient is left out unless you ask for it, and is masked when you do:
+
+```php
+'notifications' => [
+    'enabled' => true,
+    'log_recipient' => false,
+    'mask_recipient' => true,
+],
+```
+
+## Navigation and Display
+
+These settings place the activity log in your panel and format its dates:
+
+```php
+'datetime_format' => 'd/m/Y H:i:s',
+'date_format' => 'd/m/Y',
+
+'navigation_sort' => null,
+'scoped_to_tenant' => true,
+
+'resources' => [
+    'navigation_group' => 'Settings',
+    'cluster' => null,
+],
+```
+
+`scoped_to_tenant` only matters in panels with tenancy. See the [tenancy recipe](/recipes#tenancy).
+
 ## Sensitive Key Redaction
 
-You can extend the list of redactable keys in config.
+The package redacts passwords, tokens, secrets and recovery codes by default. Setting `sensitive_keys` replaces that list, so keep the defaults you need when you add your own.
 
 This applies recursively across `old`, `attributes`, metadata, exports, and the activity detail view.
 
@@ -295,7 +348,7 @@ Schedule::command('filament-logger:send-alert-digests')->everyFiveMinutes();
 
 As a fallback, an expired window is also released when the next matching activity arrives, so digests still work without a scheduler — they just wait for the next event. Run `filament-logger:send-alert-digests --force` to flush everything pending immediately.
 
-Digest rules ignore `cooldown_minutes`: the window already provides the throttling.
+Digest rules ignore `cooldown_minutes`: the window already provides the throttling. `alerts.digest_sample_size` (25) limits how many activity ids a digest keeps as examples. It does not limit `:count`.
 
 ## Risk Heuristics
 
@@ -372,9 +425,9 @@ The activity table includes a broad search box that scans multiple high-value fi
 - `description`
 - `subject_type`
 - `causer` name
-- `properties` JSON (useful for tags or payload values)
+- `properties` JSON (useful for tags or payload values), and `attribute_changes` on `spatie/laravel-activitylog` v5
 
-Search integrates with existing filters and sorting — it's implemented as a table filter, so applying a search term will narrow results alongside any selected filters or sort order. The search performs SQL `LIKE` matching against these fields (for JSON payloads it performs a `LIKE` against the JSON column).
+Search integrates with existing filters and sorting — it's implemented as a table filter, so applying a search term will narrow results alongside any selected filters or sort order. It finds the term anywhere in a value, using SQL `LIKE`.
 
 Search terms are matched literally, so a full class name such as `App\Models\User` works, and `%` and `_` are not wildcards.
 
@@ -415,7 +468,7 @@ Before adding the index:
 
 On other databases the migration does nothing. MySQL's full-text index was tested as an alternative and was slower than no index whenever the term matched something. There, leave out `properties` or filter by date as well.
 
-If you need more advanced full-text search (language-aware stemming, ranking, or very large datasets), consider integrating a dedicated search engine (e.g., Meilisearch, Algolia, or database full-text indexes) and adapting the filter's query logic.
+If you need more advanced full-text search (language-aware stemming, ranking, or very large datasets), consider integrating a dedicated search engine (e.g., Meilisearch or Algolia) and adapting the filter's query logic.
 
 ## Performance
 
@@ -437,10 +490,12 @@ use MrAdder\FilamentLogger\Resources\ActivityResource\Support\ActivityResourceTa
 ActivityResourceTableOptions::flushCache();
 ```
 
-The package also ships two optional migrations for large audit trails:
+The package also ships two optional migrations for large audit trails. `filament-logger:install` publishes both:
 
 - **Date indexes** on `created_at` and `(event, created_at)`. Spatie's own migration only indexes `log_name` and the subject/causer morphs, but the resource sorts by `created_at` on every page load.
 - **A risk index** on the risk level inside `properties`, for the risk filter and the high-risk widget. It adds no column, and existing rows are covered.
+
+If you installed an earlier version, publish them yourself:
 
 ```bash
 php artisan vendor:publish --tag=filament-logger-migrations
@@ -514,7 +569,7 @@ Exports bypass table pagination, so they are gated separately from viewing the r
 
 Define the ability on your activity policy or as a gate. Without it the export actions are hidden, and calling the export methods directly returns a 403.
 
-## Exports metadata
+## Export Metadata
 
 Exports generated by the package include a machine-readable metadata JSON blob in the response headers. The header name is `X-Activity-Export-Metadata` and contains context about the export such as when it was produced and which columns were included.
 
@@ -611,7 +666,7 @@ A queued export contains the same rows as the table the user requested it from. 
 
 Cell values beginning with `=`, `+`, `-`, or `@` are prefixed with a single quote before being written. Audit descriptions carry attacker-influenced text — a model label or a failed-login identifier — and without this a crafted value would execute as a formula when the export is opened in Excel, LibreOffice, or Google Sheets.
 
-## Export presets
+## Export Presets
 
 You can define reusable export presets that include a set of columns and optional saved filters. There are two ways to provide presets:
 

@@ -24,7 +24,7 @@ Please read this guide before opening a pull request.
 
 Please do not open public issues for sensitive security problems.
 
-Use the project's security reporting channel instead.
+Report them privately instead, as described in [SECURITY.md](./SECURITY.md).
 
 ## Local setup
 
@@ -56,6 +56,8 @@ docker stop filament-logger-db
 ```
 
 Use `FILAMENT_LOGGER_TEST_DB=mysql` for MySQL, and set `FILAMENT_LOGGER_TEST_DB_HOST` or `FILAMENT_LOGGER_TEST_DB_PORT` if the server is not on `127.0.0.1` and its default port.
+
+If your change affects how the activity table is queried, `php tests/Benchmark/activity-table.php` times the table, widgets, search and exports on 2,000,000 rows. It uses the same database settings, and also drops every table first. Pass a smaller number for a quick run.
 
 Code style is enforced with [Laravel Pint](https://laravel.com/docs/pint) using the config in `pint.json`. Run `composer format` before pushing — CI runs `pint --test` and will fail on unformatted code.
 

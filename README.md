@@ -25,8 +25,9 @@ Use it when you need to:
 
 ## Highlights
 
-- Ready-made Filament audit log resource with searchable filters, structured diffs, saved review tabs, and date presets
-- CSV and JSON exports for filtered audit data
+- Ready-made Filament audit log resource with broad search, filters, saved review tabs, and date presets
+- Structured diffs that show what changed first and highlight the lines that differ in large values
+- CSV and JSON exports for filtered audit data, with reusable presets and queued exports for large logs
 - Dashboard widgets for top users, top events, activity spikes, and high-risk actions
 - Resource and model lifecycle logging, including create, update, delete, restore, force-delete, and replicate flows
 - Auth event logging for login, logout, failed login, lockout, password reset, and 2FA recovery usage
@@ -35,6 +36,8 @@ Use it when you need to:
 - Sensitive data redaction, anonymized IP logging, and stricter authorization defaults
 - Configurable ignored fields per model and per resource
 - Built-in pruning command for retention by age and log name
+- Optional indexes for large activity tables, benchmarked with 2,000,000 activities
+- Interface translated into 19 languages besides English
 
 ## Requirements
 
@@ -61,7 +64,7 @@ Install the package:
 composer require mradder/filament-logger
 ```
 
-Publish config and the Spatie activity log migrations:
+Publish the config, the package migrations, and the Spatie activity log migrations:
 
 ```bash
 php artisan filament-logger:install
@@ -82,6 +85,8 @@ public function panel(Panel $panel): Panel
 }
 ```
 
+Then register a policy for the activity model. Until you do, nobody can open the activity log: access is denied by default. See [Security and Authorization](https://mradder.github.io/filament-logger/security).
+
 ## Documentation
 
 - [Documentation Site](https://mradder.github.io/filament-logger/)
@@ -92,6 +97,7 @@ public function panel(Panel $panel): Panel
 - [Custom Events and Alerts](https://mradder.github.io/filament-logger/custom-events)
 - [Recipes: multi-panel, tenancy, alerts, custom events](https://mradder.github.io/filament-logger/recipes)
 - [Extending](https://mradder.github.io/filament-logger/extending)
+- [Performance on Large Tables](https://mradder.github.io/filament-logger/configuration#performance)
 - [Roadmap](https://mradder.github.io/filament-logger/roadmap)
 
 ## Filtering By Auth Guard

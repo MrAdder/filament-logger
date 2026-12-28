@@ -20,7 +20,7 @@ features:
   - title: Audit Everything Important
     details: Capture resource activity, model lifecycle changes, auth events, notifications, and custom domain events without building your own review layer.
   - title: Review Faster
-    details: Use saved tabs, date presets, structured diffs, exports, and dashboards to investigate incidents or support requests quickly.
+    details: Use search, saved tabs, date presets, structured diffs, exports, and dashboards to investigate incidents or support requests quickly.
   - title: Ship Safer Defaults
     details: Start with strict authorization, redaction, anonymized IP logging, retention controls, and alert hooks for high-risk events.
 ---
@@ -46,7 +46,7 @@ This site contains the package guides that power setup, security review, audit w
 
 1. Start with [Installation and Setup](installation.md).
 2. Review [Security and Authorization](security.md) before enabling the resource in production.
-3. Use [Configuration Guide](configuration.md) to tailor logging behavior.
+3. Use [Configuration Guide](configuration.md) to tailor logging behavior, and its [Performance](configuration.md#performance) section if your activity table is large.
 4. Use [Activity Review UI](activity-review.md) for exports, dashboards, filters, and pruning.
 5. Use [Custom Events and Alerts](custom-events.md) for domain-specific events and notifications.
 6. Use [Recipes](recipes.md) for end-to-end multi-panel, tenancy, alert, and custom event setups.
