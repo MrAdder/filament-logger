@@ -63,7 +63,7 @@ The goal for the `1.x` series is to keep improvements additive and stable while 
 
 - [x] Drill-down links from dashboard widgets into pre-filtered activity views.
 - [x] More built-in saved filter presets for common review workflows.
-- [ ] Improved diff rendering for large JSON payloads and deeply nested changes.
+- [x] Improved diff rendering for large JSON payloads and deeply nested changes.
 
 ### Scale and polish
 

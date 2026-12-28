@@ -10,7 +10,10 @@ use Spatie\Activitylog\Models\Activity;
 class ActivityChangesFormatter
 {
     /**
-     * @return array{rows: array<int, array<string, mixed>>, metadata: array<int, array<string, mixed>>}
+     * Rows holding the same value on both sides have `identical` set. When
+     * there are more rows than `diff.max_rows`, `omitted` counts the rest.
+     *
+     * @return array{rows: array<int, array<string, mixed>>, metadata: array<int, array<string, mixed>>, omitted?: int}
      */
     public static function for(?Activity $activity): array
     {
@@ -28,18 +31,20 @@ class ActivityChangesFormatter
         $keys = collect(array_keys($old))
             ->merge(array_keys($attributes))
             ->unique()
-            ->sort()
+            ->sort(SORT_NATURAL)
             ->values();
 
-        return [
-            'rows' => $keys
-                ->map(fn (string $key): array => [
-                    'field' => $key,
-                    'group' => self::groupFromPath($key),
-                    'is_nested' => str_contains($key, '.'),
-                    'old' => self::formatValue($old[$key] ?? null, array_key_exists($key, $old)),
-                    'new' => self::formatValue($attributes[$key] ?? null, array_key_exists($key, $attributes)),
-                ])
+        // Changed rows go first so that the limit drops identical ones before
+        // anything a reviewer needs to see.
+        [$identical, $changed] = $keys->partition(fn (string $key): bool => self::isIdentical($key, $old, $attributes));
+        $limit = max((int) config('filament-logger.diff.max_rows', 500), 1);
+        $shown = $changed->merge($identical)->take($limit);
+        $identical = $identical->flip();
+
+        $result = [
+            'rows' => $shown
+                ->map(fn (string $key): array => self::formatRow($key, $old, $attributes, $identical->has($key)))
+                ->values()
                 ->all(),
             'metadata' => collect($metadata)
                 ->map(fn (mixed $value, string $key): array => [
@@ -51,6 +56,79 @@ class ActivityChangesFormatter
                 ->values()
                 ->all(),
         ];
+
+        if ($keys->count() > $limit) {
+            $result['omitted'] = $keys->count() - $limit;
+        }
+
+        return $result;
+    }
+
+    /**
+     * Redacted and anonymised values can look the same when the originals were
+     * not, so those are never reported as identical.
+     *
+     * @param  array<string, mixed>  $old
+     * @param  array<string, mixed>  $new
+     */
+    protected static function isIdentical(string $key, array $old, array $new): bool
+    {
+        return array_key_exists($key, $old)
+            && array_key_exists($key, $new)
+            && $old[$key] === $new[$key]
+            && ! LogDataSanitizer::mayLoseDetail(Str::afterLast($key, '.'))
+            && ! self::containsPlaceholder($old[$key]);
+    }
+
+    protected static function containsPlaceholder(mixed $value): bool
+    {
+        $placeholder = config('filament-logger.redacted_placeholder', '[REDACTED]');
+
+        if ($value === $placeholder) {
+            return true;
+        }
+
+        return is_string($placeholder)
+            && $placeholder !== ''
+            && str_contains(self::stringify($value), $placeholder);
+    }
+
+    /**
+     * @param  array<string, mixed>  $old
+     * @param  array<string, mixed>  $new
+     * @return array<string, mixed>
+     */
+    protected static function formatRow(string $key, array $old, array $new, bool $identical): array
+    {
+        $row = [
+            'field' => $key,
+            'group' => self::groupFromPath($key),
+            'is_nested' => str_contains($key, '.'),
+            'identical' => $identical,
+            'old' => self::formatValue($old[$key] ?? null, array_key_exists($key, $old)),
+            'new' => self::formatValue($new[$key] ?? null, array_key_exists($key, $new)),
+        ];
+
+        if ($identical || $row['old']['empty'] || $row['new']['empty'] || max($row['old']['line_count'], $row['new']['line_count']) === 1) {
+            return $row;
+        }
+
+        foreach (ActivityLineDiff::compare($row['old']['display'], $row['new']['display']) as $side => $lines) {
+            if (! $row[$side]['expandable']) {
+                continue;
+            }
+
+            $row[$side]['blocks'] = ActivityLineDiff::fold($lines);
+            $changedLines = implode(' ', array_column(array_filter($lines, fn (array $line): bool => $line['changed']), 'text'));
+
+            // Large payloads usually start the same way on both sides, so
+            // preview what differs rather than the opening lines.
+            if (trim($changedLines) !== '') {
+                $row[$side]['summary'] = self::summarize($changedLines, $row[$side]['line_count']);
+            }
+        }
+
+        return $row;
     }
 
     /**
@@ -179,17 +257,8 @@ class ActivityChangesFormatter
         $lineCount = substr_count($display, "\n") + 1;
         $charCount = mb_strlen($display);
         $collapseAfter = (int) config('filament-logger.diff.collapse_after', 120);
-        $summaryPreview = Str::of(str_replace(["\r\n", "\r", "\n"], ' ', $display))
-            ->squish()
-            ->limit($collapseAfter)
-            ->toString();
         $expandable = $lineCount > 1 || ($charCount > $collapseAfter);
-
-        $summary = $summaryPreview;
-
-        if ($expandable) {
-            $summary .= ' · '.$lineCount.' lines';
-        }
+        $summary = $expandable ? self::summarize($display, $lineCount) : self::preview($display);
 
         return [
             'display' => $display,
@@ -199,6 +268,19 @@ class ActivityChangesFormatter
             'line_count' => $lineCount,
             'char_count' => $charCount,
         ];
+    }
+
+    protected static function summarize(string $text, int $lineCount): string
+    {
+        return self::preview($text).' · '.$lineCount.' lines';
+    }
+
+    protected static function preview(string $text): string
+    {
+        return Str::of(str_replace(["\r\n", "\r", "\n"], ' ', $text))
+            ->squish()
+            ->limit((int) config('filament-logger.diff.collapse_after', 120))
+            ->toString();
     }
 
     protected static function stringify(mixed $value): string

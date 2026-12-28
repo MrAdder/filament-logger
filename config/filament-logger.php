@@ -59,6 +59,8 @@ return [
     'diff' => [
         'collapse_after' => 120,
         'pretty_print_json' => true,
+        // Most field rows shown for one activity. Changed fields come first.
+        'max_rows' => 500,
     ],
 
     'risk' => [

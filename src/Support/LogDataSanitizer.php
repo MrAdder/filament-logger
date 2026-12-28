@@ -158,6 +158,15 @@ class LogDataSanitizer
             : Str::limit($value, (int) config('filament-logger.access.user_agent_max_length', 255), '');
     }
 
+    /**
+     * Whether values under this key can be shortened, anonymised or dropped, so
+     * that two different values may end up looking the same.
+     */
+    public static function mayLoseDetail(string $key): bool
+    {
+        return self::isIpKey($key) || self::isUserAgentKey($key);
+    }
+
     protected static function isIpKey(mixed $key): bool
     {
         return is_string($key) && in_array(self::normalizeKey($key), ['ip', 'ip_address'], true);

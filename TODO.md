@@ -7,7 +7,7 @@ This backlog is focused on improvements that can land during the `1.x` series wi
 - [x] Add activity search across description, subject, causer, and properties (including tags).
 - [x] Add more built-in saved filter presets for common review workflows.
 - [x] Add drill-down links from dashboard widgets into pre-filtered activity views.
-- [ ] Improve diff rendering for large JSON payloads and deeply nested changes.
+- [x] Improve diff rendering for large JSON payloads and deeply nested changes.
 
 ## Alerts and integrations
 

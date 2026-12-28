@@ -1,7 +1,8 @@
 @php
     $rows = $getState()['rows'] ?? [];
     $metadata = $getState()['metadata'] ?? [];
-    $groupedRows = collect($rows)->groupBy('group');
+    $omitted = $getState()['omitted'] ?? 0;
+    [$identicalRows, $changedRows] = collect($rows)->partition(fn (array $row): bool => $row['identical'] ?? false);
 @endphp
 
 @once
@@ -165,10 +166,47 @@
         .fi-in-activity-diff-code {
             margin-top: 0.75rem;
             padding: 0.9rem 1rem;
-            overflow-x: auto;
+            overflow: auto;
+            max-height: 32rem;
             border-radius: 0.85rem;
             background: #0f172a;
             color: #f8fafc;
+        }
+
+        .fi-in-activity-diff-code,
+        .fi-in-activity-diff-code pre {
+            unicode-bidi: plaintext;
+        }
+
+        .fi-in-activity-diff-code .fi-in-activity-diff-line {
+            padding-left: 0.5rem;
+        }
+
+        .fi-in-activity-diff-code .fi-in-activity-diff-summary {
+            color: #cbd5e1;
+        }
+
+        .fi-in-activity-diff-line-changed {
+            font-weight: 700;
+            box-shadow: inset 3px 0 0 currentColor;
+        }
+
+        .fi-in-activity-diff-old .fi-in-activity-diff-line-changed {
+            color: #fcd34d;
+            background: rgba(245, 158, 11, 0.18);
+        }
+
+        .fi-in-activity-diff-new .fi-in-activity-diff-line-changed {
+            color: #6ee7b7;
+            background: rgba(16, 185, 129, 0.18);
+        }
+
+        .fi-in-activity-diff-identical {
+            border-top: 1px solid rgba(148, 163, 184, 0.16);
+        }
+
+        .fi-in-activity-diff-identical > .fi-in-activity-diff-summary {
+            padding: 0.9rem 1rem;
         }
 
         .fi-in-activity-diff-path-parent {
@@ -299,57 +337,29 @@
                     </div>
                 </div>
 
-                @forelse ($groupedRows as $group => $rowsInGroup)
-                    @if ($groupedRows->count() > 1)
-                        <div class="fi-in-activity-diff-group">
-                            {{ \Illuminate\Support\Str::headline((string) $group) }}
-                        </div>
-                    @endif
-
-                    @foreach ($rowsInGroup as $row)
-                        <div class="fi-in-activity-diff-row">
-                            <div
-                                class="fi-in-activity-diff-cell fi-in-activity-diff-field"
-                                data-label="{{ __('Field') }}"
-                            >
-                                @if ($row['is_nested'] ?? false)
-                                    <span class="fi-in-activity-diff-path-parent">{{ \Illuminate\Support\Str::beforeLast($row['field'], '.') }}</span>
-                                    <span class="fi-in-activity-diff-path-leaf">{{ \Illuminate\Support\Str::afterLast($row['field'], '.') }}</span>
-                                @else
-                                    {{ $row['field'] }}
-                                @endif
-                            </div>
-
-                            @foreach (['old', 'new'] as $column)
-                                @php($cell = $row[$column])
-
-                                <div
-                                    class="fi-in-activity-diff-cell fi-in-activity-diff-{{ $column }} {{ $cell['empty'] ? 'fi-in-activity-diff-empty' : '' }}"
-                                    data-label="{{ __('filament-logger::filament-logger.resource.label.' . $column) }}"
-                                >
-                                    @if ($cell['expandable'])
-                                        <details>
-                                            <summary class="fi-in-activity-diff-summary">
-                                                {{ $cell['summary'] }}
-                                                <span class="fi-in-activity-diff-summary-meta">
-                                                    {{ $cell['line_count'] ?? 1 }}L · {{ $cell['char_count'] ?? 0 }}C
-                                                </span>
-                                            </summary>
-
-                                            <pre class="fi-in-activity-diff-code">{{ $cell['display'] }}</pre>
-                                        </details>
-                                    @else
-                                        <pre>{{ $cell['display'] }}</pre>
-                                    @endif
-                                </div>
-                            @endforeach
-                        </div>
-                    @endforeach
-                @empty
+                @if (count($rows) === 0)
                     <div class="fi-in-activity-diff-empty-state">
                         {{ __('No recorded field changes for this activity.') }}
                     </div>
-                @endforelse
+                @endif
+
+                @include('filament-logger::infolists.activity-diff-rows', ['rows' => $changedRows])
+
+                @if ($identicalRows->isNotEmpty())
+                    <details class="fi-in-activity-diff-identical" @if ($changedRows->isEmpty()) open @endif>
+                        <summary class="fi-in-activity-diff-summary">
+                            {{ __('filament-logger::filament-logger.diff.identical', ['count' => $identicalRows->count()]) }}
+                        </summary>
+
+                        @include('filament-logger::infolists.activity-diff-rows', ['rows' => $identicalRows])
+                    </details>
+                @endif
+
+                @if ($omitted > 0)
+                    <div class="fi-in-activity-diff-empty-state">
+                        {{ __('filament-logger::filament-logger.diff.omitted', ['count' => $omitted]) }}
+                    </div>
+                @endif
             </div>
         </div>
 
@@ -373,7 +383,7 @@
                                 @if ($item['value']['expandable'])
                                     <details>
                                         <summary class="fi-in-activity-diff-summary">
-                                            {{ $item['value']['summary'] }}
+                                            <bdi>{{ $item['value']['summary'] }}</bdi>
                                         </summary>
 
                                         <pre class="fi-in-activity-diff-code">{{ $item['value']['display'] }}</pre>
