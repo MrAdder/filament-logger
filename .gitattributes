@@ -1,6 +1,10 @@
 # Path-based git attributes
 # https://www.kernel.org/pub/software/scm/git/docs/gitattributes.html
 
+# Store and check out text files with LF everywhere. Pint enforces LF, so a
+# Windows checkout with CRLF endings fails the style check.
+* text=auto eol=lf
+
 # Keep the distributed package to runtime files only.
 #
 # This list is the source of truth for what ships. Packagist builds its dist
@@ -11,6 +15,8 @@
 /.gitattributes         export-ignore
 /.github                export-ignore
 /.gitignore             export-ignore
+/CONTRIBUTING.md        export-ignore
+/TODO.md                export-ignore
 /art                    export-ignore
 /bootstrap              export-ignore
 /build                  export-ignore
@@ -23,4 +29,5 @@
 /phpstan.neon.dist      export-ignore
 /phpunit.xml.dist       export-ignore
 /pint.json              export-ignore
+/sonar-project.properties export-ignore
 /tests                  export-ignore

@@ -17,7 +17,7 @@ Please read this guide before opening a pull request.
 
 - Search existing issues before opening a new one.
 - Use the issue form for bugs, features, documentation, or maintenance work.
-- Review [ROADMAP.md](./ROADMAP.md) and [TODO.md](./TODO.md) if you want to work on planned `1.x` improvements.
+- Review the [roadmap](./docs/roadmap.md) and [TODO.md](./TODO.md) if you want to work on planned `1.x` improvements.
 - If you want to work on an existing issue, leave a comment so effort does not overlap unnecessarily.
 
 ## Security issues
@@ -102,7 +102,7 @@ If you update docs:
 
 Release notes are managed by maintainers during the release process, but PRs should still provide enough context to write clear changelog entries later.
 
-If your work changes roadmap direction or adds a meaningful new capability, mention that in the PR so maintainers can keep [ROADMAP.md](./ROADMAP.md) current.
+If your work changes roadmap direction or adds a meaningful new capability, mention that in the PR so maintainers can keep the [roadmap](./docs/roadmap.md) current.
 
 ## Questions
 
