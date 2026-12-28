@@ -369,7 +369,11 @@ The activity table includes a broad search box that scans multiple high-value fi
 - `causer` name
 - `properties` JSON (useful for tags or payload values)
 
-Search integrates with existing filters and sorting — it's implemented as a table filter, so applying a search term will narrow results alongside any selected filters or sort order. The search performs SQL `LIKE` matching against these fields (for JSON payloads it performs a `LIKE` against the JSON column), so behavior is predictable across supported database engines.
+Search integrates with existing filters and sorting — it's implemented as a table filter, so applying a search term will narrow results alongside any selected filters or sort order. The search performs SQL `LIKE` matching against these fields (for JSON payloads it performs a `LIKE` against the JSON column).
+
+Search terms are matched literally, so a full class name such as `App\Models\User` works, and `%` and `_` are not wildcards.
+
+Search ignores case, using `ILIKE` on Postgres. The exception is MySQL, which always compares JSON columns case-sensitively, so matches inside `properties` need the same case there.
 
 A `LIKE` over the JSON `properties` column cannot use an index, which makes it the most expensive part of a broad search. On large activity tables you can drop it and keep search on the indexed columns:
 
@@ -512,7 +516,7 @@ php artisan filament-logger:prune-exports --days=7 --dry-run
 
 ### Filters
 
-A queued export reproduces the filters that were applied in the table when it was requested — search term, log name, subject type, risk, date filter and preset, and the old/new property filters — along with any selected export preset. The filter state is serialised into the job rather than the query itself, because an Eloquent builder cannot cross the queue.
+A queued export contains the same rows as the table the user requested it from. The active tab, the current tenant, every filter (including your own custom ones), and any selected export preset are captured when the export is requested and stored in the job, so the worker needs no panel or tenant context. Relative dates such as "Last 24 Hours" are measured from the request, not from when the job runs.
 
 ### CSV and spreadsheet formulas
 

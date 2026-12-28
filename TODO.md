@@ -4,8 +4,8 @@ This backlog is focused on improvements that can land during the `1.x` series wi
 
 ## Activity review UX
 
-- [ ] Add full-text activity search across description, subject, causer, and tags.
-- [ ] Add more built-in saved filter presets for common review workflows.
+- [x] Add activity search across description, subject, causer, and properties (including tags).
+- [x] Add more built-in saved filter presets for common review workflows.
 - [x] Add drill-down links from dashboard widgets into pre-filtered activity views.
 - [ ] Improve diff rendering for large JSON payloads and deeply nested changes.
 
@@ -22,7 +22,7 @@ This backlog is focused on improvements that can land during the `1.x` series wi
 - [x] Add queued exports for large activity datasets.
 - [x] Add reusable export presets and saved column sets.
 - [x] Improve export metadata so generated files include filter and date-range context.
-- [ ] Expand pruning feedback with clearer dry-run summaries and reporting.
+- [x] Expand pruning feedback with clearer dry-run summaries and reporting.
 - [x] Gate exports behind their own ability rather than resource view access.
 - [x] Neutralize spreadsheet formulas in CSV exports.
 
@@ -48,7 +48,7 @@ This backlog is focused on improvements that can land during the `1.x` series wi
 - [x] Keep local tooling aligned with CI behavior for PHPStan and release checks.
 - [x] Adopt Laravel Pint with a CI style gate.
 - [x] Raise PHPStan to level 6 and analyse the Filament 3 shims in a dedicated job.
-- [ ] Start a lightweight `1.x` roadmap to track enhancements, deprecations, and upgrade notes ahead of `v2.0.0`.
+- [x] Start a lightweight `1.x` roadmap to track enhancements, deprecations, and upgrade notes ahead of `v2.0.0`.
 
 ## Performance
 

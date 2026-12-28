@@ -130,3 +130,20 @@ it('reports real prune summaries with excluded log names', function () {
         PRUNE_NOTIFICATION_RECORD_DESCRIPTION,
     ]);
 });
+
+it('prunes entries without a log name when other log names are excluded', function () {
+    setPruneConfig(days: 30, except: ['Access']);
+
+    seedOldAccessRecord(PRUNE_ACCESS_RECORD_DESCRIPTION);
+    Activity::query()->create([
+        'log_name' => null,
+        'description' => 'Old unnamed record',
+        'created_at' => now()->subDays(40),
+    ]);
+
+    pruneActivitiesCommand($this)
+        ->expectsOutputToContain('[no log name] (1)')
+        ->assertSuccessful();
+
+    assertActivityDescriptions([PRUNE_ACCESS_RECORD_DESCRIPTION]);
+});

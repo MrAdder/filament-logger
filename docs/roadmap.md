@@ -21,9 +21,9 @@ The goal for the `1.x` series is to keep improvements additive and stable while 
 | `v1.4.0` | Exports and operations | Delivered |
 | `v1.5.0` | Alerts and integrations | Delivered |
 | `v1.6.0` | Extensibility | Delivered |
+| `v1.3.0` | Search and productivity | Partly delivered |
 | `v1.2.0` | Activity review UX | Partly delivered |
 | `v1.7.x` | Scale and polish | Partly delivered |
-| `v1.3.0` | Search and productivity | Planned |
 
 ## Delivered
 
@@ -62,7 +62,7 @@ The goal for the `1.x` series is to keep improvements additive and stable while 
 ### Activity review UX
 
 - [x] Drill-down links from dashboard widgets into pre-filtered activity views.
-- [ ] More built-in saved filter presets for common review workflows.
+- [x] More built-in saved filter presets for common review workflows.
 - [ ] Improved diff rendering for large JSON payloads and deeply nested changes.
 
 ### Scale and polish
@@ -73,19 +73,25 @@ The goal for the `1.x` series is to keep improvements additive and stable while 
 - [ ] Translation review across the non-English locale files.
 - [ ] Benchmarks against a multi-million row activity table.
 
-## Planned
-
 ### Search and productivity
 
-- Full-text activity search across description, subject, causer, and tags.
-- A generated or indexed `risk` column so risk filtering avoids a JSON scan.
-- Clearer dry-run summaries and reporting for pruning.
+- [x] Activity search across description, subject, causer, and properties, including tags.
+- [x] Clearer dry-run summaries and reporting for pruning.
+- [ ] A generated or indexed `risk` column so risk filtering avoids a JSON scan.
 
 ## Live backlog
 
 For the latest task-level backlog and implementation work, use the GitHub issue tracker:
 
 - [View open issues](https://github.com/MrAdder/filament-logger/issues)
+
+## Versioning promise
+
+The `1.x` series is intended for backward-compatible improvements.
+
+- New features and integrations may be added in minor releases.
+- Fixes and maintenance updates may be added in patch releases.
+- Breaking changes are expected to be reserved for `v2.0.0`.
 
 ## Out of scope for 1.x
 

@@ -93,21 +93,22 @@ final class ActivityChanges
      * filters have always used. It stays the filter's name so saved filter and
      * export presets keep working; only the column it is matched against grows.
      *
-     * @param  Builder<Model>  $query
-     * @return Builder<Model>
+     * @template TModel of \Illuminate\Database\Eloquent\Model
+     *
+     * @param  Builder<TModel>  $query
+     * @return Builder<TModel>
      */
     public static function whereJsonPathLike(Builder $query, string $path, string $value): Builder
     {
-        $needle = '%'.$value.'%';
         $changesPath = self::changesPath($path);
 
         if ($changesPath === null) {
-            return $query->where($path, 'like', $needle);
+            return ActivityTextSearch::whereJson($query, $path, $value);
         }
 
-        return $query->where(function (Builder $nested) use ($path, $changesPath, $needle): void {
-            $nested->where($changesPath, 'like', $needle)
-                ->orWhere($path, 'like', $needle);
+        return $query->where(function (Builder $nested) use ($path, $changesPath, $value): void {
+            ActivityTextSearch::whereJson($nested, $changesPath, $value);
+            ActivityTextSearch::whereJson($nested, $path, $value, 'or');
         });
     }
 
