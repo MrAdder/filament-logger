@@ -13,6 +13,7 @@ use MrAdder\FilamentLogger\Models\ExportPreset;
 use MrAdder\FilamentLogger\Support\ActivityExportCriteria;
 use MrAdder\FilamentLogger\Support\ActivityExporter;
 use MrAdder\FilamentLogger\Support\ActivityExportPresetManager;
+use MrAdder\FilamentLogger\Support\ActivityExportScope;
 use MrAdder\FilamentLogger\Support\ActivitylogCompat;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -169,7 +170,7 @@ trait HandlesActivityExports
         $query = $this->getTableQueryForExport();
 
         if ($this->shouldQueueExport($query)) {
-            $this->dispatchQueuedExport($format, $columns, $metadata);
+            $this->dispatchQueuedExport($format, $columns, $metadata, $query);
 
             return null;
         }
@@ -203,11 +204,9 @@ trait HandlesActivityExports
         ]);
 
         if ($this->shouldQueueExport($query)) {
-            // Preset filters are folded into the criteria so the queued run
-            // reproduces the same slice.
             $criteria = ActivityExportCriteria::fromTableFilters($this->tableFilters ?? [])->toArray();
 
-            $this->dispatchQueuedExport($format, $columns, $metadata + ['preset' => $key], $criteria + [
+            $this->dispatchQueuedExport($format, $columns, $metadata + ['preset' => $key], $query, $criteria + [
                 'preset' => $key,
             ]);
 
@@ -244,9 +243,10 @@ trait HandlesActivityExports
     /**
      * @param  array<int, string>|null  $columns
      * @param  array<string, mixed>  $metadata
+     * @param  Builder<Model>  $query  The query the user is looking at, which the job reproduces.
      * @param  array<string, mixed>|null  $criteria
      */
-    protected function dispatchQueuedExport(string $format, ?array $columns, array $metadata, ?array $criteria = null): void
+    protected function dispatchQueuedExport(string $format, ?array $columns, array $metadata, Builder $query, ?array $criteria = null): void
     {
         $user = auth()->user();
 
@@ -257,6 +257,7 @@ trait HandlesActivityExports
             metadata: $metadata,
             userId: $user?->getAuthIdentifier(),
             userClass: $user ? $user::class : null,
+            scope: ActivityExportScope::capture($query),
         );
 
         dispatch(

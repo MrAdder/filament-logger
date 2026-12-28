@@ -275,13 +275,45 @@ class ActivityExporter
     {
         $chunkSize = (int) config('filament-logger.exports.chunk_size', 500);
 
-        (clone $query)
+        $this->stabilizePaging($query)
             ->with(['causer', 'subject'])
             ->chunk($chunkSize, function ($activities) use ($callback): void {
                 foreach ($activities as $activity) {
                     $callback($this->formatRow($activity));
                 }
             });
+    }
+
+    /**
+     * Rows are read in offset pages, so the order has to be total and the set
+     * must not grow underneath it. Activities sharing a timestamp can otherwise
+     * swap pages, and new activity pushes rows already read onto the next one;
+     * either way rows are skipped or repeated.
+     *
+     * @param  Builder<Model>  $query
+     * @return Builder<Model>
+     */
+    protected function stabilizePaging(Builder $query): Builder
+    {
+        $query = clone $query;
+        $model = $query->getModel();
+        $key = $model->getQualifiedKeyName();
+
+        if ($model->getIncrementing()) {
+            $lastKey = (clone $query)->reorder()->max($key);
+
+            if ($lastKey !== null) {
+                $query->where($key, '<=', $lastKey);
+            }
+        }
+
+        $orders = collect($query->getQuery()->orders ?? []);
+
+        if ($orders->contains(fn (array $order): bool => in_array($order['column'] ?? null, [$key, $model->getKeyName()], true))) {
+            return $query;
+        }
+
+        return $query->orderBy($key, data_get($orders->last(), 'direction', 'asc'));
     }
 
     /**
