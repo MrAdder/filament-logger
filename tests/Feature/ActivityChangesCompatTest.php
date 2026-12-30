@@ -202,6 +202,8 @@ it('still flags a role change as high risk once the changes are stored separatel
 // ------------------------------------------------------------------ querying
 
 it('matches old and new values held in attribute_changes or in properties', function () {
+    actingAsSensitiveDataViewer();
+
     ActivityModel::create(['description' => 'In column', 'event' => 'Updated', 'attribute_changes' => CHANGES_STATUS]);
     ActivityModel::create(['description' => 'In properties', 'event' => 'Updated', 'properties' => CHANGES_STATUS]);
     ActivityModel::create([
@@ -229,6 +231,8 @@ it('leaves unrelated json paths on properties alone', function () {
 });
 
 it('filters an export by old and new values held in attribute_changes', function () {
+    actingAsSensitiveDataViewer();
+
     ActivityModel::create(['description' => 'Order updated', 'event' => 'Updated', 'attribute_changes' => CHANGES_STATUS]);
     ActivityModel::create(['description' => 'Other', 'event' => 'Updated', 'properties' => ['risk' => 'low']]);
 
@@ -242,6 +246,8 @@ it('filters an export by old and new values held in attribute_changes', function
 })->skip(requiresAttributeChangesColumn(), 'attribute_changes only exists on spatie/laravel-activitylog v5');
 
 it('searches values held in attribute_changes', function () {
+    actingAsSensitiveDataViewer();
+
     $hit = ActivityModel::create([
         'description' => 'Order updated',
         'event' => 'Updated',

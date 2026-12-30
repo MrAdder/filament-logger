@@ -94,6 +94,8 @@ it('filters by risk', function () {
 });
 
 it('filters by the old and new property values', function () {
+    actingAsSensitiveDataViewer();
+
     seedCriteriaActivities();
 
     expect(applyCriteria(['old' => 'paid']))->toBe(['Order updated'])

@@ -80,6 +80,14 @@ class LogDataSanitizer
         return $sanitized;
     }
 
+    /**
+     * Whether values under this key are replaced with the placeholder.
+     */
+    public static function redactsKey(string $key): bool
+    {
+        return self::shouldRedactKey($key);
+    }
+
     protected static function shouldRedactKey(mixed $key): bool
     {
         if (! is_string($key)) {

@@ -425,7 +425,8 @@ The activity table includes a broad search box that scans multiple high-value fi
 - `description`
 - `subject_type`
 - `causer` name
-- `properties` JSON (useful for tags or payload values), and `attribute_changes` on `spatie/laravel-activitylog` v5
+- tags
+- for viewers with the [`viewSensitiveData` ability](/security#searching-stored-values), the rest of the `properties` JSON, and `attribute_changes` on `spatie/laravel-activitylog` v5
 
 Search integrates with existing filters and sorting — it's implemented as a table filter, so applying a search term will narrow results alongside any selected filters or sort order. It finds the term anywhere in a value, using SQL `LIKE`.
 

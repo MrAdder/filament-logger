@@ -20,6 +20,7 @@ use MrAdder\FilamentLogger\Support\ActivityChangesFormatter;
 use MrAdder\FilamentLogger\Support\ActivityDatePreset;
 use MrAdder\FilamentLogger\Support\ActivityDisplay;
 use MrAdder\FilamentLogger\Support\ActivityExportCriteria;
+use MrAdder\FilamentLogger\Support\ActivityViewerPrivacy;
 use Spatie\Activitylog\Contracts\Activity;
 use Spatie\Activitylog\Models\Activity as ActivityModel;
 
@@ -247,6 +248,7 @@ abstract class BaseActivityResource extends AbstractActivityResource
     ): Filter {
         return static::configureFilterFields(
             Filter::make($propertyPath)
+                ->visible(fn (): bool => ActivityViewerPrivacy::canSearchSensitiveData())
                 ->indicateUsing(function (array $data) use ($field, $indicatorKey): ?string {
                     $value = $data[$field] ?? null;
 

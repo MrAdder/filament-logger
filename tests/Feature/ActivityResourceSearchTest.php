@@ -152,6 +152,8 @@ it('ignores case in description presets', function () {
 });
 
 it('takes the search term literally', function (string $term, array $match, array $other) {
+    actingAsSensitiveDataViewer();
+
     $activity = ActivityModel::create(['description' => 'match', ...$match]);
     ActivityModel::create(['description' => 'other', ...$other]);
 
@@ -166,6 +168,8 @@ it('takes the search term literally', function (string $term, array $match, arra
 ]);
 
 it('finds class names in the old and new values', function (string $filter, string $section) {
+    actingAsSensitiveDataViewer();
+
     $activity = ActivityModel::create([
         'description' => 'match',
         'properties' => [$section => ['owner_type' => 'App\\Models\\User']],

@@ -93,6 +93,9 @@ final class ActivityChanges
      * filters have always used. It stays the filter's name so saved filter and
      * export presets keep working; only the column it is matched against grows.
      *
+     * Matches nothing for a viewer who may not see the stored values. Ignoring
+     * the filter instead would make an export wider than its author asked for.
+     *
      * @template TModel of \Illuminate\Database\Eloquent\Model
      *
      * @param  Builder<TModel>  $query
@@ -100,6 +103,10 @@ final class ActivityChanges
      */
     public static function whereJsonPathLike(Builder $query, string $path, string $value): Builder
     {
+        if (! ActivityViewerPrivacy::canSearchSensitiveData()) {
+            return $query->whereRaw('1 = 0');
+        }
+
         $changesPath = self::changesPath($path);
 
         if ($changesPath === null) {

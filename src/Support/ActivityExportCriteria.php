@@ -132,14 +132,31 @@ final class ActivityExportCriteria implements Arrayable
 
             // A LIKE over the JSON properties column can never use an index, so
             // it is opt-out for large activity tables.
-            if (config('filament-logger.search.include_properties', true)) {
-                ActivityTextSearch::whereJson($nested, 'properties', $search, 'or');
+            if (! config('filament-logger.search.include_properties', true)) {
+                return;
+            }
 
-                // spatie/laravel-activitylog v5 keeps the old and new values of
-                // a change in their own column, so search that one as well.
-                if (ActivitylogCompat::usesAttributeChanges()) {
-                    ActivityTextSearch::whereJson($nested, 'attribute_changes', $search, 'or');
+            // Matching a value the viewer sees as redacted would reveal it, one
+            // guess at a time. Tags are always shown, so they stay searchable.
+            if (! ActivityViewerPrivacy::canSearchSensitiveData()) {
+                if (! LogDataSanitizer::redactsKey('tags')) {
+                    // The first condition is implied by the second, and lets
+                    // Postgres use the optional search index.
+                    $nested->orWhere(function (Builder $tags) use ($search): void {
+                        ActivityTextSearch::whereJson($tags, 'properties', $search);
+                        ActivityTextSearch::whereJson($tags, 'properties->tags', $search);
+                    });
                 }
+
+                return;
+            }
+
+            ActivityTextSearch::whereJson($nested, 'properties', $search, 'or');
+
+            // spatie/laravel-activitylog v5 keeps the old and new values of
+            // a change in their own column, so search that one as well.
+            if (ActivitylogCompat::usesAttributeChanges()) {
+                ActivityTextSearch::whereJson($nested, 'attribute_changes', $search, 'or');
             }
         });
     }
