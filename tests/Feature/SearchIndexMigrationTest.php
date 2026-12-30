@@ -32,6 +32,8 @@ it('does nothing without an activity table', function () {
 });
 
 it('is used by the search, whichever field matches', function () {
+    actingAsSensitiveDataViewer();
+
     $user = TestUser::create(['name' => 'Dana Scully']);
     ActivityModel::create(['description' => 'Order Updated', 'properties' => []]);
     ActivityModel::create(['description' => 'other', 'subject_type' => 'App\\Models\\Order', 'properties' => []]);
@@ -56,4 +58,18 @@ it('is used by the search, whichever field matches', function () {
 
         expect(json_encode(DB::select('explain '.$query->toSql(), $query->getBindings())))->toContain(SEARCH_INDEX);
     }
+})->skip(fn (): bool => DB::getDriverName() !== 'pgsql', 'Only Postgres has trigram indexes.');
+
+it('is used by the search of a viewer who may only search tags', function () {
+    ActivityModel::create(['description' => 'tagged', 'properties' => ['tags' => ['refund'], 'note' => 'hidden']]);
+
+    searchIndexMigration()->up();
+    DB::statement('set enable_seqscan = off');
+    DB::statement('set enable_indexscan = off');
+
+    $query = ActivityExportCriteria::applySearch(ActivityModel::query(), 'refund');
+
+    expect($query->pluck('description')->all())->toBe(['tagged'])
+        ->and(ActivityExportCriteria::applySearch(ActivityModel::query(), 'hidden')->count())->toBe(0)
+        ->and(json_encode(DB::select('explain '.$query->toSql(), $query->getBindings())))->toContain(SEARCH_INDEX);
 })->skip(fn (): bool => DB::getDriverName() !== 'pgsql', 'Only Postgres has trigram indexes.');

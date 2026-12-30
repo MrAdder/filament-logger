@@ -14,7 +14,7 @@ The activity list includes:
 
 ## Search and Filters
 
-The search filter looks for text in the description, subject type, user name and properties. See [Search](/configuration#search) for how matching works and how to keep it fast.
+The search filter looks for text in the description, subject type, user name and tags, and in all properties for viewers with the [`viewSensitiveData` ability](/security#searching-stored-values). See [Search](/configuration#search) for how matching works and how to keep it fast.
 
 You can also filter by:
 
@@ -22,7 +22,7 @@ You can also filter by:
 - subject type
 - risk level
 - a single date, or a date preset
-- text in the old or new values of a change
+- text in the old or new values of a change, with the same ability
 
 Filters, tabs and sorting combine, and exports use the same combination. To add your own filter, see [Extending](/extending#filters).
 

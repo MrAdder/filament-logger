@@ -43,7 +43,7 @@ If you need the legacy behavior:
 
 You can optionally grant trusted reviewers access to stored sensitive values by adding a `viewSensitiveData` ability to your activity policy.
 
-The activity detail view, key-value property sections, and exports will respect this ability automatically.
+The activity detail view, key-value property sections, exports, and search will respect this ability automatically.
 
 ```php
 <?php
@@ -65,7 +65,7 @@ class ActivityPolicy
         return $user->isAdmin();
     }
 
-    public function viewSensitiveData(User $user, Activity $activity): bool
+    public function viewSensitiveData(User $user, ?Activity $activity = null): bool
     {
         return $user->can('activity.view-sensitive');
     }
@@ -78,6 +78,12 @@ class ActivityPolicy
 ```
 
 `exportActivity` controls who can download the log. Without it the export actions are hidden. See [Export Authorization](/configuration#export-authorization).
+
+### Searching Stored Values
+
+Being able to search a redacted value would reveal it: whether a row matches tells the viewer if a guess was right. Viewers without `viewSensitiveData` therefore search descriptions, subject types, user names and tags only, and do not see the old and new value filters. Exports follow the same rule.
+
+A search covers every activity at once, so the ability is also checked without a record. That is why `$activity` is optional in the example. If your policy requires a record, viewers keep access to the values on the detail page but cannot search them. If your rule depends on the record, return `false` when `$activity` is `null`.
 
 If you want to use a different ability name:
 
