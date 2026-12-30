@@ -2,6 +2,20 @@
 
 All notable changes to `filament-logger` will be documented in this file.
 
+## v1.11.2 - 2026-12-30
+
+## Summary
+
+## Fixes
+
+- Only search stored values for viewers who may see them by @MrAdder in #120
+
+## Contributors
+
+@MrAdder
+
+**Full Changelog**: https://github.com/MrAdder/filament-logger/compare/v1.11.1...v1.11.2
+
 ## v1.11.1 - 2026-12-28
 
 ## Summary
